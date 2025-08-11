@@ -1,4 +1,4 @@
-## Restricciones de diseño
+## **Restricciones de diseño**
 
 **Técnicas:**
 - Microcontrolador permitido: ESP32 o Arduino UNO (se descarta Raspberry Pi por restricción del reto).
