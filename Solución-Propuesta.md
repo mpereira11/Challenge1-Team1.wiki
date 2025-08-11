@@ -30,7 +30,7 @@
 
 **Diagrama de bloques de hardware y software:**
 
-![Diagrama de bloques](../assets/diagrama_prototipo_iot.png)
+<img width="937" height="453" alt="image" src="https://github.com/user-attachments/assets/daa7b292-80a2-4485-bc28-d77828cc6060" />
 
 **Descripción:**
 - **Sensores:** miden inclinación (MPU6050), humedad del suelo (sensor capacitivo), vibración (SW-420) y opcional lluvia (YL-83).
