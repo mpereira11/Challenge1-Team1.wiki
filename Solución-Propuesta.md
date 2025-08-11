@@ -30,7 +30,7 @@
 
 **Diagrama de bloques de hardware y software:**
 
-<img width="937" height="453" alt="image" src="https://github.com/user-attachments/assets/daa7b292-80a2-4485-bc28-d77828cc6060" />
+<img width="937" height="453" alt="image" src="https://github.com/user-attachments/assets/d56dbc19-c85d-4d45-931d-c41af8e729c7" />
 
 **Descripción:**
 - **Sensores:** miden inclinación (MPU6050), humedad del suelo (sensor capacitivo), vibración (SW-420) y opcional lluvia (YL-83).
