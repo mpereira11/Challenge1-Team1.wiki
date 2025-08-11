@@ -84,17 +84,4 @@ usecaseDiagram
   S --> (Detectar riesgo)
   S --> (Activar alerta)
 
-**Diagrama de flujo – Lógica de fusión:**
-flowchart TD
-  A[Inicio] --> B[Leer sensores]
-  B --> C{¿2 o más variables superan umbral?}
-  C -- Sí --> D[Activar buzzer y LED]
-  C -- No --> E[Seguir monitoreo]
-  D --> B
-  E --> B
-
 ## Estándares de diseño
-- Normas de cableado: colores estándar (rojo = VCC, negro = GND, amarillo/verde = señal).
-- Documentación del código: comentarios siguiendo estándar Doxygen.
-- Estructura modular del software: funciones separadas para lectura de sensores, lógica y alerta.
-- Protección física: caja IP65 para resistir polvo y humedad en exteriores.
