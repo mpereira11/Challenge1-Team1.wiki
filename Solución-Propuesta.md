@@ -76,50 +76,18 @@ El sistema se divide en 4 módulos principales:
 
 ### Diagrama de Caso de Uso
 
-@startuml
-actor "Técnico / Usuario local" as Usuario
-
-rectangle "Sistema de Alerta Temprana" {
-  usecase "Leer sensores" as UC1
-  usecase "Evaluar condiciones" as UC2
-  usecase "Activar alerta" as UC3
-  usecase "Desactivar alerta" as UC4
-}
-
-Usuario --> UC1
-Usuario --> UC2
-Usuario --> UC3
-Usuario --> UC4
-
-UC3 --> UC1 : Incluye
-UC3 --> UC2 : Incluye
-UC4 --> UC2 : Incluye
-@enduml
+<img width="521" height="338" alt="image_2025-08-11_152735311" src="https://github.com/user-attachments/assets/b866e8d0-8dd9-4793-a1d1-b2ebbb1068b1" />
 
 ### Diagrama de Actividades
 
-@startuml
-start
+<img width="391" height="587" alt="Diagrama de Actividades Challenge IoT" src="https://github.com/user-attachments/assets/d24c5717-ef45-4067-86cf-5ed3a34e5138" />
 
-:Leer sensores;
-:Aplicar lógica de fusión;
+### Diagrama de Secuencia
 
-if (¿2 de 3 condiciones críticas?) then (Sí)
-  :Activar alerta;
-  :Encender buzzer;
-  :Encender luz;
-  :Mostrar mensaje en pantalla;
-else (No)
-  :Continuar monitoreo;
-endif
+<img width="889" height="443" alt="image" src="https://github.com/user-attachments/assets/b200ea68-0988-4ac1-9c9c-092f1d5adb66" />
 
-if (¿Condiciones seguras?) then (Sí)
-  :Desactivar alerta;
-else (No)
-  :Mantener alerta;
-endif
+### Diagrama de Componentes
 
-stop
-@enduml
+<img width="1289" height="355" alt="image" src="https://github.com/user-attachments/assets/90a020cb-0fda-42e3-86c5-c6afaac1866c" />
 
 ## Estándares de diseño
