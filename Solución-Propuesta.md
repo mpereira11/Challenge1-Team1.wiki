@@ -91,25 +91,3 @@ El sistema se divide en 4 módulos principales:
 <img width="1289" height="355" alt="image" src="https://github.com/user-attachments/assets/90a020cb-0fda-42e3-86c5-c6afaac1866c" />
 
 ## Estándares de diseño
-
-- **Normas de cableado:** uso de colores estándar (rojo = VCC, negro = GND, amarillo/verde = señal) para evitar errores de conexión.
-- **Documentación del código:** comentarios siguiendo el estándar Doxygen para facilitar la comprensión y mantenimiento.
-- **Estructura modular del software:** cada funcionalidad se encuentra en funciones separadas (lectura de sensores, procesamiento, notificación).
-- **Protección física:** caja estanca IP65 para evitar ingreso de polvo y agua en condiciones de campo.
-- **Seguridad eléctrica:** uso de reguladores de voltaje y fusibles para proteger los componentes.
-- **Buenas prácticas IoT:** calibración inicial de sensores antes del despliegue, validación de umbrales periódica.
-
----
-
-### Notas sobre los diagramas UML
-
-- **Caso de Uso:** describe las interacciones principales del técnico con el sistema, incluyendo lectura de datos, evaluación de condiciones y activación/desactivación de alertas.
-- **Diagrama de Actividades:** detalla el flujo lógico desde la adquisición de datos hasta la decisión de activar o no la alerta.
-- **Diagrama de Secuencia:** muestra la interacción temporal entre los módulos sensores, la lógica de fusión y los actuadores.
-- **Diagrama de Componentes:** presenta la estructura física y lógica del sistema, evidenciando cómo se interconectan sensores, microcontrolador y actuadores.
-
----
-
-### Cierre de la sección
-La solución propuesta integra una arquitectura de hardware robusta con un diseño de software modular, capaz de detectar y procesar múltiples señales críticas en tiempo real. El cumplimiento de estándares de diseño asegura seguridad, mantenibilidad y escalabilidad, alineándose con las restricciones y objetivos del reto planteado.
-
