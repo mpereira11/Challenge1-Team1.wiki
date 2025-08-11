@@ -74,14 +74,4 @@ El sistema se divide en 4 módulos principales:
 
 ## Diagramas UML
 
-**Caso de uso:**
-```mermaid
-usecaseDiagram
-  actor "Técnico" as T
-  actor "Sistema" as S
-  T --> (Instalar prototipo)
-  T --> (Calibrar sensores)
-  S --> (Detectar riesgo)
-  S --> (Activar alerta)
-
 ## Estándares de diseño
