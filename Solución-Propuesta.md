@@ -74,4 +74,52 @@ El sistema se divide en 4 módulos principales:
 
 ## Diagramas UML
 
+### Diagrama de Caso de Uso
+
+@startuml
+actor "Técnico / Usuario local" as Usuario
+
+rectangle "Sistema de Alerta Temprana" {
+  usecase "Leer sensores" as UC1
+  usecase "Evaluar condiciones" as UC2
+  usecase "Activar alerta" as UC3
+  usecase "Desactivar alerta" as UC4
+}
+
+Usuario --> UC1
+Usuario --> UC2
+Usuario --> UC3
+Usuario --> UC4
+
+UC3 --> UC1 : Incluye
+UC3 --> UC2 : Incluye
+UC4 --> UC2 : Incluye
+@enduml
+
+### Diagrama de Actividades
+
+@startuml
+start
+
+:Leer sensores;
+:Aplicar lógica de fusión;
+
+if (¿2 de 3 condiciones críticas?) then (Sí)
+  :Activar alerta;
+  :Encender buzzer;
+  :Encender luz;
+  :Mostrar mensaje en pantalla;
+else (No)
+  :Continuar monitoreo;
+endif
+
+if (¿Condiciones seguras?) then (Sí)
+  :Desactivar alerta;
+else (No)
+  :Mantener alerta;
+endif
+
+stop
+@enduml
+
 ## Estándares de diseño
