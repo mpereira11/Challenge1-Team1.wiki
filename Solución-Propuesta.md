@@ -1,7 +1,7 @@
 ## **Restricciones de diseño**
 
 **Técnicas:**
-- Microcontrolador permitido: ESP32 o Arduino UNO (se descarta Raspberry Pi por restricción del reto).
+- Microcontrolador permitido: ESP32, Intel Galileo, Arduino UNO (se descarta Raspberry Pi por restricción del reto).
 - Mínimo 3 señales independientes: inclinación, humedad del suelo y vibración.
 - Notificación **in situ**: alarma física (buzzer + luz LED) y pantalla LCD/OLED para visualización en tiempo real.
 - Sin uso de comunicación por red (Internet, WiFi, LoRa, etc.).
