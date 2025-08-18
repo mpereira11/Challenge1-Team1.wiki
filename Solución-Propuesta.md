@@ -88,6 +88,6 @@ El sistema se divide en 4 módulos principales:
 
 ### Diagrama de Componentes
 
-<img width="1289" height="355" alt="image" src="https://github.com/user-attachments/assets/90a020cb-0fda-42e3-86c5-c6afaac1866c" />
+<img width="1157" height="355" alt="image" src="https://github.com/user-attachments/assets/aa015b00-af9b-4ddb-ac78-c396b6c55cd5" />
 
 ## Estándares de diseño
