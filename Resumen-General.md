@@ -1,4 +1,16 @@
 # Resumen general
+
 ## Motivación
+
+Diversas variables y condiciones como las fuertes precipitaciones que afectan interrumpidamente a regiones como la Sabana Centro-Cundinamarca han provocado en los ultimos años graves deslizamientos de tierra en taludes, con perdias humanas, daños en infraestructura vial, afectaciones economicas y sociales y demás. La magnitud de estos sucesos, sumados a la vulnerabilidad presente en las comunidades asesntadas en estas zonas, evidencian una necesidad clara de desarrollar soluciones tecnológicas que permitan detectar de forma temprana la inestabilidad en estos taludes y poder tener mecanismos de alerta oportuna.
+
+La motivación de este proyecto radica en aportar a la prevencion de desastres a través de la integración de IoT con un enfoque de sostenibilidad y apoyo comunitario. Queremos ofrecer una posible solución adaptada al contexto local y condiciones de la región para minimiar riesgos y proteger vidas. Este reto se alinea con la responsabilidad ética y social que se señala en _Serna, E. (2021), Desarrollo e innovación en ingeniería_: “La profesión del ingeniero tiene una responsabilidad ética fundamental para ayudar en los movimientos locales, nacionales, regionales y globales hacia una sociedad más social y ecológicamente sostenible”.
+
 ## Justificación
+
+La problemática de los deslizamientos en zonas de alta pendiente y fuertes precipiraciones es un desafóo social y ambiental. Estudios como el de _Arias (2012), Deslizamientos en taludes inducidos por altas precipitaciones en vías intermunicipales en Colombianos_, señalan lo siguiente:  “La principal causa de los deslizamientos es la alta precipitación (70.3%), seguida por el corte en la pata del talud [...] La mayoría de las medidas correctivas para estabilizar los deslizamientos tienen que ver con la adecuada disposición de las aguas superficiales y subterráneas”. La ausencia de sistemas de monitoreo continuo y alerta temprana limita la capacidad de reacción de las autoridades y comunidades.
+
+Este proyecto se justifica en la necesidad de tener un sistema confiable que mida parámetros clave como inclinación, humedad, vibración y precipitación, combinando dichas señales para emitir alertas locales inmediatas sin dependender de redes de comunicación externas. La implementación de un prototipo IoT con estas características contibuye en fortalecer la gestión de riesgo y prevenir impactos negativos causados por deslizamientos.
+
+
 ## Estructura de la documentación
