@@ -155,7 +155,7 @@ Buenas prácticas implementadas:
 El software se estructuró en un enfoque **modular**, con bloques bien definidos que facilitan pruebas unitarias, mantenibilidad y escalabilidad.  
 
 Módulos principales:  
-- **Lectura de sensores:** adquisición de datos en tiempo real desde MPU6050 (inclinación/vibración), sensor de humedad y sensor de lluvia.  
+- **Lectura de sensores:** adquisición de datos en tiempo real desde MPU6050 (inclinación/vibración), sensor de humedad.  
 - **Lógica de fusión:** procesamiento de datos, comparación con umbrales y decisión de alerta.  
 - **Notificación local:** activación de buzzer, LED y mensajes en pantalla LCD/OLED.
 
@@ -168,7 +168,7 @@ Módulos principales:
 Para garantizar eficiencia y confiabilidad, se aplicaron prácticas de programación específicas para sistemas embebidos:
 
 - **Uso de interrupciones en lugar de polling:** el microcontrolador reacciona a eventos sin consumir recursos de manera continua.  
-- **Modos de bajo consumo:** el ESP32/Arduino entra en *sleep mode* durante inactividad, optimizando autonomía energética.  
+- **Modos de bajo consumo:** el ESP32 entra en *sleep mode* durante inactividad, optimizando autonomía energética.  
 - **Temporizadores y watchdog:** temporizadores internos para sincronización y watchdog para reinicio en caso de bloqueo.  
 - **Uso de variables volátiles y estructuras claras:** asegura lectura confiable de datos en tiempo real.
 
