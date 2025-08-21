@@ -91,3 +91,68 @@ El sistema se divide en 4 módulos principales:
 <img width="966" height="355" alt="image" src="https://github.com/user-attachments/assets/05fb33ce-1d8f-444c-ba39-f05dc64efe0f" />
 
 ## Estándares de diseño
+
+En esta sección se establecen los estándares de diseño aplicados al prototipo tanto en hardware como en software, con el fin de garantizar seguridad, mantenibilidad y escalabilidad.
+
+---
+
+### Estándares de diseño – Hardware
+
+- **Normas de cableado:**  
+  Uso de colores estándar para las conexiones:  
+  - Rojo = VCC  
+  - Negro = GND  
+  - Amarillo/Verde = señal  
+  > Referencia: IEC 60446 – Basic and safety principles for man-machine interface, marking and identification.
+
+- **Protección eléctrica:**  
+  Implementación de reguladores de voltaje (ej. AMS1117 5V/3.3V) y fusibles para proteger los componentes.  
+  > Referencia: IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.
+
+- **Montaje físico:**  
+  Uso de cajas estancas con grado de protección IP65 para soportar polvo y humedad en campo.  
+  > Referencia: IEC 60529 – Degrees of protection provided by enclosures (IP Code).
+
+- **Buenas prácticas de PCB/Protoboard:**  
+  - Minimizar cruces de cables.  
+  - Mantener distancias cortas entre sensores y MCU.  
+  - Separar líneas de señal de las de potencia.  
+  > Referencia: IPC-2221 – Generic Standard on Printed Board Design.
+
+---
+
+### Estándares de diseño – Software
+
+- **Documentación del código:**  
+  Uso de comentarios estructurados siguiendo el estándar *Doxygen* para facilitar la autogeneración de documentación.  
+  > Referencia: Doxygen Manual.
+
+- **Modularidad del programa:**  
+  Separar funciones principales:  
+  - Lectura de sensores  
+  - Lógica de fusión  
+  - Notificación local (buzzer, LED, pantalla)  
+  > Referencia: IEEE 829 – Standard for Software Test Documentation.
+
+- **Buenas prácticas de programación embebida:**  
+  - Uso de interrupciones en lugar de polling cuando sea posible.  
+  - Implementación de modos de bajo consumo del microcontrolador.  
+  > Referencia: MISRA C Guidelines for Embedded Systems.
+
+- **Gestión de errores y depuración:**  
+  - Mensajes de estado en la pantalla LCD/OLED.  
+  - Logs a través del puerto serial.  
+  > Referencia: ISO/IEC/IEEE 24765 – Systems and software engineering vocabulary.
+
+---
+
+### Referencias
+
+- IEC 60446 – Basic and safety principles for man-machine interface, marking and identification.  
+- IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.  
+- IEC 60529 – Degrees of protection provided by enclosures (IP Code).  
+- IPC-2221 – Generic Standard on Printed Board Design.  
+- Doxygen Manual.  
+- IEEE 829 – Standard for Software Test Documentation.  
+- MISRA C Guidelines for Embedded Systems.  
+- ISO/IEC/IEEE 24765 – Systems and software engineering vocabulary.
