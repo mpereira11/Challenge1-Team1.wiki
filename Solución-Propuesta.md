@@ -96,6 +96,12 @@ En esta sección se establecen los estándares de diseño aplicados al prototipo
 
 ---
 
+## Estándares de diseño
+
+El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ingeniería de hardware y software, con el fin de garantizar **seguridad, mantenibilidad, eficiencia y confiabilidad** en su implementación.
+
+---
+
 ### Estándares de diseño – Hardware
 
 - **Normas de cableado:**  
@@ -103,56 +109,95 @@ En esta sección se establecen los estándares de diseño aplicados al prototipo
   - Rojo = VCC  
   - Negro = GND  
   - Amarillo/Verde = señal  
-  > Referencia: IEC 60446 – Basic and safety principles for man-machine interface, marking and identification.
+  > Referencia: [Normas y estándares de cableado estructurado](https://dspace.uazuay.edu.ec/bitstream/datos/2166/1/05286.pdf)
 
 - **Protección eléctrica:**  
   Implementación de reguladores de voltaje (ej. AMS1117 5V/3.3V) y fusibles para proteger los componentes.  
-  > Referencia: IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.
+  > Referencia: [IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment](http://www2.elo.utfsm.cl/~ipd411/archivos/apuntes/Std%201100-2005_01638205.pdf)
 
 - **Montaje físico:**  
-  Uso de cajas estancas con grado de protección IP65 para soportar polvo y humedad en campo.  
-  > Referencia: IEC 60529 – Degrees of protection provided by enclosures (IP Code).
+  
+  > Referencia:
 
 - **Buenas prácticas de PCB/Protoboard:**  
   - Minimizar cruces de cables.  
   - Mantener distancias cortas entre sensores y MCU.  
   - Separar líneas de señal de las de potencia.  
-  > Referencia: IPC-2221 – Generic Standard on Printed Board Design.
+  > Referencia: [IPC-2221 – Generic Standard on Printed Board Design](https://www-eng.lbl.gov/~shuman/NEXT/CURRENT_DESIGN/TP/MATERIALS/IPC-2221A(L).pdf)
 
 ---
 
 ### Estándares de diseño – Software
 
-- **Documentación del código:**  
-  Uso de comentarios estructurados siguiendo el estándar *Doxygen* para facilitar la autogeneración de documentación.  
-  > Referencia: Doxygen Manual.
+El desarrollo del firmware embebido debe seguir principios que garanticen **claridad, mantenibilidad, eficiencia y confiabilidad**. A continuación, se presentan los estándares aplicados:
 
-- **Modularidad del programa:**  
-  Separar funciones principales:  
-  - Lectura de sensores  
-  - Lógica de fusión  
-  - Notificación local (buzzer, LED, pantalla)  
-  > Referencia: IEEE 829 – Standard for Software Test Documentation.
+---
 
-- **Buenas prácticas de programación embebida:**  
-  - Uso de interrupciones en lugar de polling cuando sea posible.  
-  - Implementación de modos de bajo consumo del microcontrolador.  
-  > Referencia: MISRA C Guidelines for Embedded Systems.
+#### Documentación del código
 
-- **Gestión de errores y depuración:**  
-  - Mensajes de estado en la pantalla LCD/OLED.  
-  - Logs a través del puerto serial.  
-  > Referencia: ISO/IEC/IEEE 24765 – Systems and software engineering vocabulary.
+La documentación del firmware embebido es fundamental para la **mantenibilidad y escalabilidad** del sistema. Un código bien documentado permite comprender rápidamente las funciones, parámetros y el flujo general del programa.
+
+Buenas prácticas implementadas:  
+- Comentarios estructurados siguiendo el estándar **Doxygen**, permitiendo generar documentación automática (funciones, variables, retornos).  
+- Encabezados en cada módulo explicando su propósito y responsabilidades.  
+- Comentarios en puntos críticos (ej. lógica de fusión y activación de alertas).  
+- Uso de convenciones de estilo consistentes: nombres descriptivos de variables, indentación uniforme y separación clara de secciones.
+
+> Referencias:  
+> - Lozano Ruiz, J. A. (2022). *Lineamientos de documentación de código para proyectos de software*. Universidad Distrital. [Repositorio UDistrital](https://repository.udistrital.edu.co/server/api/core/bitstreams/495e3caa-2234-4edf-8fb1-fc311db97767/content)  
+> - Narváez-Narváez, D. (2023). *Deuda de la documentación en el desarrollo ágil de software*. SciELO. [Enlace](https://www.redalyc.org/journal/5043/504375197009/)  
+> - ISO/IEC/IEEE 24765:2017 – *Systems and software engineering — Vocabulary*. [ISO](https://www.iso.org/obp/ui/en/#iso:std:71952:en)
+
+---
+
+#### Modularidad del programa
+
+El software se estructuró en un enfoque **modular**, con bloques bien definidos que facilitan pruebas unitarias, mantenibilidad y escalabilidad.  
+
+Módulos principales:  
+- **Lectura de sensores:** adquisición de datos en tiempo real desde MPU6050 (inclinación/vibración), sensor de humedad y sensor de lluvia.  
+- **Lógica de fusión:** procesamiento de datos, comparación con umbrales y decisión de alerta.  
+- **Notificación local:** activación de buzzer, LED y mensajes en pantalla LCD/OLED.
+
+> Referencia: [IEEE 829 – Standard for Software Test Documentation](https://standards.ieee.org/ieee/829/3787)
+
+---
+
+#### Buenas prácticas de programación embebida
+
+Para garantizar eficiencia y confiabilidad, se aplicaron prácticas de programación específicas para sistemas embebidos:
+
+- **Uso de interrupciones en lugar de polling:** el microcontrolador reacciona a eventos sin consumir recursos de manera continua.  
+- **Modos de bajo consumo:** el ESP32/Arduino entra en *sleep mode* durante inactividad, optimizando autonomía energética.  
+- **Temporizadores y watchdog:** temporizadores internos para sincronización y watchdog para reinicio en caso de bloqueo.  
+- **Uso de variables volátiles y estructuras claras:** asegura lectura confiable de datos en tiempo real.
+
+> Referencia: Galeano, G. *Programación de sistemas embebidos en C*. (Libro).
+
+---
+
+#### Gestión de errores y depuración
+
+El sistema debe detectar y notificar fallos de manera local para garantizar confiabilidad. Se implementaron los siguientes mecanismos:  
+
+- **Mensajes en pantalla LCD/OLED:** muestran estados (“Monitoreo normal”, “Alerta activada”).  
+- **Logs vía puerto serial:** permite depuración en herramientas como Arduino IDE o PuTTY.  
+- **Indicadores de error en actuadores:** patrones diferenciados en buzzer para distinguir fallos de hardware de una alerta real.  
+- **Gestión de excepciones:** reinicio automático con *watchdog timer* en caso de bloqueo.  
+
+> Referencia: [ISO/IEC/IEEE 24765:2017 – Systems and software engineering — Vocabulary](https://www.iso.org/obp/ui/en/#iso:std:71952:en)
 
 ---
 
 ### Referencias
 
-- IEC 60446 – Basic and safety principles for man-machine interface, marking and identification.  
+- Normas y estándares de cableado estructurado.  
 - IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.  
-- IEC 60529 – Degrees of protection provided by enclosures (IP Code).  
+-   
 - IPC-2221 – Generic Standard on Printed Board Design.  
-- Doxygen Manual.  
+- Lozano Ruiz, J. A. (2022). *Lineamientos de documentación de código para proyectos de software*. Universidad Distrital.  
+- Narváez-Narváez, D. (2023). *Deuda de la documentación en el desarrollo ágil de software*. SciELO.  
+- ISO/IEC/IEEE 24765:2017 – *Systems and software engineering — Vocabulary*.  
 - IEEE 829 – Standard for Software Test Documentation.  
-- MISRA C Guidelines for Embedded Systems.  
-- ISO/IEC/IEEE 24765 – Systems and software engineering vocabulary.
+- Galeano, G. *Programación de sistemas embebidos en C*.  
+
