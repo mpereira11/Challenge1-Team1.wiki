@@ -90,10 +90,6 @@ El sistema se divide en 4 módulos principales:
 
 <img width="966" height="355" alt="image" src="https://github.com/user-attachments/assets/05fb33ce-1d8f-444c-ba39-f05dc64efe0f" />
 
-## Estándares de diseño
-
-En esta sección se establecen los estándares de diseño aplicados al prototipo tanto en hardware como en software, con el fin de garantizar seguridad, mantenibilidad y escalabilidad.
-
 ---
 
 ## Estándares de diseño
