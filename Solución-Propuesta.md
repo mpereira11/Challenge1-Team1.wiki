@@ -98,6 +98,10 @@ El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ing
 
 ---
 
+## Estándares de diseño
+
+---
+
 ### Estándares de diseño – Hardware
 
 - **Normas de cableado:**  
@@ -107,13 +111,28 @@ El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ing
   - Amarillo/Verde = señal  
   > Referencia: [Normas y estándares de cableado estructurado](https://dspace.uazuay.edu.ec/bitstream/datos/2166/1/05286.pdf)
 
+---
+
 - **Protección eléctrica:**  
   Implementación de reguladores de voltaje (ej. AMS1117 5V/3.3V) y fusibles para proteger los componentes.  
   > Referencia: [IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment](http://www2.elo.utfsm.cl/~ipd411/archivos/apuntes/Std%201100-2005_01638205.pdf)
 
-- **Montaje físico:**  
-  
-  > Referencia:
+---
+
+- **Montaje físico y selección de materiales:**  
+  Para asegurar que el prototipo sea robusto, funcional y adecuado para entornos reales, se adoptaron buenas prácticas de diseño físico basadas en literatura académica especializada en construcción de prototipos didácticos embebidos.
+
+  - **Compactibilidad y confiabilidad:** materiales ligeros y resistentes (ej. acrílico o aluminio) que permitan una estructura estable y duradera.  
+  - **Selección adecuada de materiales:** criterios técnicos, estéticos y de uso prolongado, evitando equipos frágiles o desechables.  
+  - **Distribución eficiente del espacio:** disposición ordenada de módulos (sensores, actuadores, MCU) para facilitar montaje y mantenimiento.  
+  - **Documentación y manual de operación:** guías claras para montaje, operación y mantenimiento.  
+
+  Estas buenas prácticas están respaldadas por Bohórquez et al. (2012), quienes destacan la importancia del montaje físico en prototipos autónomos utilizados en laboratorios de física.  
+
+  > Referencia:  
+  > Bohórquez, L., Martínez, S., & Gallego, H. A. (2012). *Diseño y construcción de un prototipo autónomo para la práctica experimental de laboratorios de física*. Scientia et Technica, 17(52), 155–164. Universidad Tecnológica de Pereira. [Disponible en Redalyc](https://www.redalyc.org/pdf/849/84925149022.pdf)
+
+---
 
 - **Buenas prácticas de PCB/Protoboard:**  
   - Minimizar cruces de cables.  
@@ -125,19 +144,19 @@ El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ing
 
 ### Estándares de diseño – Software
 
-El desarrollo del firmware embebido debe seguir principios que garanticen **claridad, mantenibilidad, eficiencia y confiabilidad**. A continuación, se presentan los estándares aplicados:
+El desarrollo del firmware embebido sigue principios que garantizan **claridad, mantenibilidad, eficiencia y confiabilidad**.  
 
 ---
 
 #### Documentación del código
 
-La documentación del firmware embebido es fundamental para la **mantenibilidad y escalabilidad** del sistema. Un código bien documentado permite comprender rápidamente las funciones, parámetros y el flujo general del programa.
+La documentación es fundamental para la **mantenibilidad y escalabilidad** del sistema.  
 
-Buenas prácticas implementadas:  
-- Comentarios estructurados siguiendo el estándar **Doxygen**, permitiendo generar documentación automática (funciones, variables, retornos).  
-- Encabezados en cada módulo explicando su propósito y responsabilidades.  
-- Comentarios en puntos críticos (ej. lógica de fusión y activación de alertas).  
-- Uso de convenciones de estilo consistentes: nombres descriptivos de variables, indentación uniforme y separación clara de secciones.
+Prácticas aplicadas:  
+- Comentarios estructurados con **Doxygen** para documentación automática.  
+- Encabezados en cada módulo con descripción de propósito y responsabilidades.  
+- Comentarios en puntos críticos (ej. lógica de fusión).  
+- Estilo de código consistente: nombres descriptivos, indentación uniforme y separación clara de secciones.  
 
 > Referencias:  
 > - Lozano Ruiz, J. A. (2022). *Lineamientos de documentación de código para proyectos de software*. Universidad Distrital. [Repositorio UDistrital](https://repository.udistrital.edu.co/server/api/core/bitstreams/495e3caa-2234-4edf-8fb1-fc311db97767/content)  
@@ -148,12 +167,12 @@ Buenas prácticas implementadas:
 
 #### Modularidad del programa
 
-El software se estructuró en un enfoque **modular**, con bloques bien definidos que facilitan pruebas unitarias, mantenibilidad y escalabilidad.  
+El software sigue un enfoque **modular**, facilitando pruebas unitarias, mantenibilidad y escalabilidad.  
 
 Módulos principales:  
-- **Lectura de sensores:** adquisición de datos en tiempo real desde MPU6050 (inclinación/vibración), sensor de humedad.  
-- **Lógica de fusión:** procesamiento de datos, comparación con umbrales y decisión de alerta.  
-- **Notificación local:** activación de buzzer, LED y mensajes en pantalla LCD/OLED.
+- **Lectura de sensores**: adquisición de datos en tiempo real (MPU6050 y sensor de humedad).  
+- **Lógica de fusión**: procesamiento y decisión de alerta.  
+- **Notificación local**: buzzer, LED y pantalla LCD/OLED.  
 
 > Referencia: [IEEE 829 – Standard for Software Test Documentation](https://standards.ieee.org/ieee/829/3787)
 
@@ -161,25 +180,23 @@ Módulos principales:
 
 #### Buenas prácticas de programación embebida
 
-Para garantizar eficiencia y confiabilidad, se aplicaron prácticas de programación específicas para sistemas embebidos:
+Prácticas aplicadas:  
+- **Interrupciones en lugar de polling** para mejorar eficiencia.  
+- **Modos de bajo consumo** (ej. sleep mode en ESP32).  
+- **Temporizadores y watchdog** para evitar bloqueos.  
+- **Variables volátiles y estructuras claras** para garantizar lectura confiable en tiempo real.  
 
-- **Uso de interrupciones en lugar de polling:** el microcontrolador reacciona a eventos sin consumir recursos de manera continua.  
-- **Modos de bajo consumo:** el ESP32 entra en *sleep mode* durante inactividad, optimizando autonomía energética.  
-- **Temporizadores y watchdog:** temporizadores internos para sincronización y watchdog para reinicio en caso de bloqueo.  
-- **Uso de variables volátiles y estructuras claras:** asegura lectura confiable de datos en tiempo real.
-
-> Referencia: Galeano, G. *Programación de sistemas embebidos en C*. (Libro).
+> Referencia: Galeano, G. *Programación de sistemas embebidos en C*. (Libro).  
 
 ---
 
 #### Gestión de errores y depuración
 
-El sistema debe detectar y notificar fallos de manera local para garantizar confiabilidad. Se implementaron los siguientes mecanismos:  
-
-- **Mensajes en pantalla LCD/OLED:** muestran estados (“Monitoreo normal”, “Alerta activada”).  
-- **Logs vía puerto serial:** permite depuración en herramientas como Arduino IDE o PuTTY.  
-- **Indicadores de error en actuadores:** patrones diferenciados en buzzer para distinguir fallos de hardware de una alerta real.  
-- **Gestión de excepciones:** reinicio automático con *watchdog timer* en caso de bloqueo.  
+Mecanismos implementados:  
+- **Mensajes en LCD/OLED** con estados del sistema.  
+- **Logs por puerto serial** para pruebas y depuración.  
+- **Indicadores de error en buzzer** con patrones diferenciados.  
+- **Reinicio automático con watchdog timer** en caso de bloqueo.  
 
 > Referencia: [ISO/IEC/IEEE 24765:2017 – Systems and software engineering — Vocabulary](https://www.iso.org/obp/ui/en/#iso:std:71952:en)
 
@@ -189,11 +206,12 @@ El sistema debe detectar y notificar fallos de manera local para garantizar conf
 
 - Normas y estándares de cableado estructurado.  
 - IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.  
--   
+- Bohórquez, L., Martínez, S., & Gallego, H. A. (2012). *Diseño y construcción de un prototipo autónomo para la práctica experimental de laboratorios de física*. Scientia et Technica, 17(52), 155–164.  
 - IPC-2221 – Generic Standard on Printed Board Design.  
 - Lozano Ruiz, J. A. (2022). *Lineamientos de documentación de código para proyectos de software*. Universidad Distrital.  
 - Narváez-Narváez, D. (2023). *Deuda de la documentación en el desarrollo ágil de software*. SciELO.  
 - ISO/IEC/IEEE 24765:2017 – *Systems and software engineering — Vocabulary*.  
 - IEEE 829 – Standard for Software Test Documentation.  
 - Galeano, G. *Programación de sistemas embebidos en C*.  
+
 
