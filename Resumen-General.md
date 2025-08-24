@@ -1,4 +1,4 @@
-# Resumen general
+## Resumen general
 
 ## Motivación
 
@@ -16,7 +16,7 @@ Este proyecto se justifica en la necesidad de tener un sistema confiable que mid
 ## Estructura de la documentación
 
 
-### Referencias
+## Referencias
 
 - Torres, B. A. (2012). Deslizamientos en taludes inducidos por altas precipitaciones en vías intermunicipales en Colombia. Recuperado de, 198441822.
 - Gosteva, T. P., & Moreno, M. A. G. (2021). Análisis de variables físicas relacionadas con taludes de tierra. DESARROLLO E INNOVACIÓN EN INGENIERÍA, 109.
