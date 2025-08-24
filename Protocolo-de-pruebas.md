@@ -51,6 +51,11 @@ Previo al montaje físico, se realizó una validación del sistema en el simulad
 
 Es importante aclarar que en el montaje físico se utilizó un **ESP32 Devkit V1**, lo que introduce diferencias en la configuración de pines, ya que la disposición física no coincide exactamente entre ambas versiones. Durante la simulación se mapearon los pines de acuerdo al Devkit V4, mientras que en hardware fue necesario ajustar el código para adaptarlo a los pines disponibles en el Devkit V1.  
 
+Otro aspecto importante es que **Wokwi no dispone del sensor de humedad HW-080 en su librería de componentes**, por lo que se implementó la lógica de humedad a través de un potenciómetro, simulando así las variaciones de humedad en el suelo.  
+
+Enlace directo al simulador:  
+[Proyecto Wokwi - ESP32 con MPU6050 y simulación de humedad](https://wokwi.com/projects/439547778867806209)  
+
 Objetivos de la simulación:  
 - Verificar la comunicación I2C entre el ESP32 y el MPU6050 en un entorno virtual.  
 - Probar la correcta activación de LEDs y buzzer ante diferentes entradas simuladas de humedad e inclinación.  
