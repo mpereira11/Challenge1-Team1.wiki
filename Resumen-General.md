@@ -15,6 +15,13 @@ Este proyecto se justifica en la necesidad de tener un sistema confiable que mid
 
 ## Estructura de la documentación
 
+La presente documentación se encuentra organizada de manera estructurada para garantizar claridad, coherencia y trazabilidad del desarrollo del proyecto. En primer lugar, se expone un resumen además de la motivación y la justificación, donde se enmarcan las razones técnicas y sociales que sustentan el trabajo. Posteriormente, se describe la solución propuesta, junto con las restricciones de diseño, los criterios de diseño y la arquitectura planteada, complementados con un desarrollo teórico modular y los correspondientes diagramas UML (caso de uso, actividades, secuencia y componentes) que facilitan la comprensión del sistema.
+
+Más adelante, se presentan los estándares de diseño a nivel de hardware y software, considerando buenas prácticas en programación embebida (MISRA-C/MISC, Arduino/ESP32). A continuación, se detalla la implementación del código fuente y el flujo de funcionamiento del sistema.
+
+La siguiente sección aborda la metodología de prueba aplicada, el protocolo de pruebas, la configuración experimental y la validación en simulador, los resultados obtenidos y su análisis. Además, se incluyen las conclusiones derivadas del proceso y un resumen general de los hallazgos.
+
+Finalmente, se añaden los anexos y las referencias bibliográficas, con el propósito de complementar la información presentada y sustentar el desarrollo del proyecto.
 
 ## Referencias
 
