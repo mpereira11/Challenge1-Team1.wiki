@@ -1,5 +1,3 @@
-:)
-
 ## Codigos Diagramas UML
 
 ### Diagrama de bloques
