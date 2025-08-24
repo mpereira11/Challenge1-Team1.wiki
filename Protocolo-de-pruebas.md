@@ -165,9 +165,15 @@ Evidencias fotográficas:
 
 ## Resultados y Conclusión
 
-El sistema reaccionó correctamente a todas las condiciones probadas en entornos controlados.  
-Los sensores mostraron lecturas estables después de la calibración.  
-Los actuadores, como LEDs, buzzer y pantalla LCD, confirmaron la lógica definida en el código.  
-El enfoque incremental permitió aislar fallas, simplificar la depuración y garantizar la confiabilidad.  
+## Resultados y Conclusión
 
-Conclusión: El sistema es funcional y confiable bajo pruebas de campo controladas.  
+El sistema respondió de manera adecuada a los escenarios definidos durante las pruebas controladas. La calibración inicial permitió reducir el impacto del drift característico del giroscopio y mejorar la estabilidad de las lecturas de inclinación. Del mismo modo, el sensor de humedad mostró un comportamiento proporcional frente a las condiciones de suelo seco, húmedo y saturado, validando la lógica de transición entre estados normal, preventivo y de emergencia.  
+
+No obstante, deben considerarse las siguientes restricciones de sensibilidad asociadas a los sensores utilizados:  
+
+- El módulo MPU6050 presenta un margen de error típico de ±2° en la estimación de inclinación, producto de ruido eléctrico, deriva del giroscopio y limitaciones en el filtrado complementario. Esto implica que los umbrales de 3° (preventivo) y 6° (emergencia) se encuentran dentro del rango de incertidumbre del sensor. Por esta razón, se recomienda interpretar los valores cercanos a dichos límites con cautela.
+
+- El sensor de humedad HW-080 tiene un error de medición poco claros a pesar de tener condiciones de suelo controladas. Esto significa que los umbrales definidos en 35% (preventivo) y 40% (emergencia) pueden estar sujetos a pequeñas variaciones, dependiendo de la calibración inicial, el tipo de tierra y la conductividad del agua presente en el medio.  
+
+En conclusión, el sistema es funcional y confiable en contextos de prueba controlados y es capaz de generar alertas claras ante condiciones de riesgo. Sin embargo, las restricciones derivadas del margen de error de los sensores sugieren que este sistema debe considerarse como un mecanismo de apoyo o referencia, y no como un instrumento de medición de alta precisión. Para aplicaciones críticas, se recomienda implementar redundancia en sensores o utilizar dispositivos de mayor exactitud.
+ 
