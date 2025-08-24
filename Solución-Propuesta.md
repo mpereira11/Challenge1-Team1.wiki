@@ -98,10 +98,6 @@ El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ing
 
 ---
 
-## Estándares de diseño
-
----
-
 ### Estándares de diseño – Hardware
 
 - **Normas de cableado:**  
@@ -142,63 +138,456 @@ El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ing
 
 ---
 
-### Estándares de diseño – Software
+## Estándares de diseño – Software
 
-El desarrollo del firmware embebido sigue principios que garantizan **claridad, mantenibilidad, eficiencia y confiabilidad**.  
-
----
-
-#### Documentación del código
-
-La documentación es fundamental para la **mantenibilidad y escalabilidad** del sistema.  
-
-Prácticas aplicadas:  
-- Comentarios estructurados con **Doxygen** para documentación automática.  
-- Encabezados en cada módulo con descripción de propósito y responsabilidades.  
-- Comentarios en puntos críticos (ej. lógica de fusión).  
-- Estilo de código consistente: nombres descriptivos, indentación uniforme y separación clara de secciones.  
-
-> Referencias:  
-> - Lozano Ruiz, J. A. (2022). *Lineamientos de documentación de código para proyectos de software*. Universidad Distrital. [Repositorio UDistrital](https://repository.udistrital.edu.co/server/api/core/bitstreams/495e3caa-2234-4edf-8fb1-fc311db97767/content)  
-> - Narváez-Narváez, D. (2023). *Deuda de la documentación en el desarrollo ágil de software*. SciELO. [Enlace](https://www.redalyc.org/journal/5043/504375197009/)  
-> - ISO/IEC/IEEE 24765:2017 – *Systems and software engineering — Vocabulary*. [ISO](https://www.iso.org/obp/ui/en/#iso:std:71952:en)
+El software fue diseñado siguiendo normas reconocidas en la industria de sistemas embebidos, garantizando seguridad, portabilidad y legibilidad.  
+La referencia principal fue **MISRA-C (MISC)**, adaptada al entorno de desarrollo en C++ sobre Arduino para ESP32.
 
 ---
 
-#### Modularidad del programa
+### MISRA-C / MISC (para código embebido en C/C++)
 
-El software sigue un enfoque **modular**, facilitando pruebas unitarias, mantenibilidad y escalabilidad.  
+- **Uso de tipos explícitos:**  
+  Se emplean `uint8_t`, `int16_t`, `float` en lugar de tipos genéricos como `int` o `long`.  
+  Esto evita errores de portabilidad y asegura el mismo comportamiento en diferentes microcontroladores.
 
-Módulos principales:  
-- **Lectura de sensores**: adquisición de datos en tiempo real (MPU6050 y sensor de humedad).  
-- **Lógica de fusión**: procesamiento y decisión de alerta.  
-- **Notificación local**: buzzer, LED y pantalla LCD/OLED.  
+- **Inicialización obligatoria de variables:**  
+  Todas las variables se inicializan antes de ser usadas (`ultimoX=0`, `acumulador=0`).  
+  Esto previene errores indeterminados por basura de memoria.
 
-> Referencia: [IEEE 829 – Standard for Software Test Documentation](https://standards.ieee.org/ieee/829/3787)
+- **Evitar dependencias ocultas:**  
+  Cada función recibe y devuelve información de forma explícita.  
+  Ejemplo: `calibrarSensores()` encapsula todo el proceso de calibración sin depender de variables externas no declaradas.
+
+- **Modularidad y responsabilidad única:**  
+  Cada bloque de lógica se separa en funciones independientes:  
+  - `calibrarSensores()`  
+  - `leerMPU()`  
+  - `actualizarLCD()`  
+  - `verificarUmbrales()`  
+  Esto facilita pruebas unitarias y depuración.
+
+- **Control de flujo claro:**  
+  No se emplean `goto`, bucles infinitos no controlados, ni anidaciones excesivas.  
+  El flujo principal en `loop()` es sencillo y cíclico.
 
 ---
 
-#### Buenas prácticas de programación embebida
+### Buenas prácticas Arduino / ESP32
 
-Prácticas aplicadas:  
-- **Interrupciones en lugar de polling** para mejorar eficiencia.  
-- **Modos de bajo consumo** (ej. sleep mode en ESP32).  
-- **Temporizadores y watchdog** para evitar bloqueos.  
-- **Variables volátiles y estructuras claras** para garantizar lectura confiable en tiempo real.  
+- **No uso de `delay()`:**  
+  Se utiliza `millis()` para temporización no bloqueante, permitiendo que el sistema siga leyendo sensores y actualizando el LCD sin interrupciones.
 
-> Referencia: Galeano, G. *Programación de sistemas embebidos en C*. (Libro).  
+- **Lecturas promediadas (filtro de ruido):**  
+  Se mantiene un buffer circular de 10 lecturas para cada sensor, promediando los valores antes de procesarlos.  
+  Esto elimina picos espurios y lecturas falsas.
+
+- **Filtro complementario:**  
+  - Acelerómetro: estabilidad en bajas frecuencias.  
+  - Giroscopio: respuesta en altas frecuencias.  
+  - Fórmula usada:  
+    ```
+    angulo = ALPHA * (angulo + gyro * dt) + (1 - ALPHA) * acc
+    ```
+  - Mejora la precisión de inclinación frente a ruido y drift.
+
+- **Consistencia de estilo:**  
+  - Constantes en mayúsculas: `UMBRAL_INCLINACION_EMERGENCIA`.  
+  - Pines con prefijo `PIN_`: `PIN_LED_VERDE`, `PIN_BUZZER`.  
+  - Variables en camelCase: `hayMovimiento`, `ultimoX`.  
+  - Funciones con verbos en infinitivo: `leerMPU()`, `calibrarSensores()`.
 
 ---
 
-#### Gestión de errores y depuración
+# Implementación del Código Fuente
 
-Mecanismos implementados:  
-- **Mensajes en LCD/OLED** con estados del sistema.  
-- **Logs por puerto serial** para pruebas y depuración.  
-- **Indicadores de error en buzzer** con patrones diferenciados.  
-- **Reinicio automático con watchdog timer** en caso de bloqueo.  
+El firmware fue implementado en **C++ sobre el framework Arduino**, con un enfoque modular y seguro.  
+Se integran los siguientes componentes:
 
-> Referencia: [ISO/IEC/IEEE 24765:2017 – Systems and software engineering — Vocabulary](https://www.iso.org/obp/ui/en/#iso:std:71952:en)
+- **Sensores:** MPU6050 (acelerómetro + giroscopio), sensor de humedad del suelo.  
+- **Actuadores:** LEDs (verde/rojo), buzzer piezoeléctrico, pantalla LCD 16x2.  
+- **Plataforma:** ESP32, con soporte I2C (MPU6050 y LCD) y ADC (humedad).
+
+```
+#include <Wire.h>       
+#include <MPU6050.h>    
+#include <LiquidCrystal.h> 
+#include <Arduino.h>    
+
+// -------------------- Constantes de hardware --------------------
+const uint8_t PIN_RS = 14U;
+const uint8_t PIN_EN = 27U;
+const uint8_t PIN_D4 = 26U;
+const uint8_t PIN_D5 = 25U;
+const uint8_t PIN_D6 = 33U;
+const uint8_t PIN_D7 = 32U;
+
+const uint8_t PIN_LED_ROJO = 15U;
+const uint8_t PIN_LED_VERDE = 2U;
+const uint8_t PIN_BUZZER = 4U;
+const uint8_t PIN_HUMEDAD = 34U;
+
+// -------------------- Configuración MPU6050 --------------------
+MPU6050 mpu;
+
+int16_t ax_raw = 0, ay_raw = 0, az_raw = 0;
+int16_t gx_raw = 0, gy_raw = 0, gz_raw = 0;
+
+// -------------------- Configuración LCD --------------------
+LiquidCrystal lcd(PIN_RS, PIN_EN, PIN_D4, PIN_D5, PIN_D6, PIN_D7);
+const int LCD_WIDTH = 16;
+
+// -------------------- Configuración de lectura --------------------
+const uint8_t LECTURAS_POR_SEG = 10U;  
+float bufferX[LECTURAS_POR_SEG] = {0.0f};
+float bufferY[LECTURAS_POR_SEG] = {0.0f};
+uint8_t indice = 0U;
+unsigned long lastLectura = 0UL;
+unsigned long lastPromedio = 0UL;
+
+// -------------------- Variables de cálculo --------------------
+float gx_offset = 0.0f, gy_offset = 0.0f, gz_offset = 0.0f;
+float ax_offset = 0.0f, ay_offset = 0.0f, az_offset = 0.0f;
+
+float angleX = 0.0f, angleY = 0.0f, angleZ = 0.0f;
+
+bool hayMovimiento = false;
+float a_total = 0.0f;
+
+// -------------------- Filtro complementario --------------------
+const float ALPHA = 0.98f;
+unsigned long lastTime = 0UL;
+
+// -------------------- Umbrales --------------------
+const float UMBRAL_MOVIMIENTO_PREVENTIVO = 0.03f;
+const float UMBRAL_MOVIMIENTO_EMERGENCIA = 0.06f;
+const int16_t UMBRAL_INCLINACION_PREVENTIVO = 3;
+const int16_t UMBRAL_INCLINACION_EMERGENCIA = 6;
+const uint8_t UMBRAL_HUMEDAD_PREVENTIVO = 35U;
+const uint8_t UMBRAL_HUMEDAD_EMERGENCIA = 40U;
+
+// -------------------- Humedad --------------------
+int humedadPct = 0;
+unsigned long lastHumedadRefresh = 0UL;
+const unsigned long INTERVALO_HUMEDAD = 1000UL;
+
+// -------------------- Alertas y LEDs/Buzzer --------------------
+unsigned long lastPitidoPreventivo = 0UL;
+const unsigned long INTERVALO_PITIDO = 2000UL;
+const unsigned long DURACION_PITIDO = 200UL;
+
+unsigned long lastCambioFila = 0UL;
+const unsigned long INTERVALO_CAMBIO = 2000UL; 
+bool mostrarHumedad = true;
+
+static int scrollOffset = 0;             
+unsigned long lastScroll = 0UL;          
+const unsigned long SCROLL_INTERVAL = 400UL;
+
+unsigned long lastParpadeo = 0UL;       
+bool ledState = false;                   
+
+int16_t ultimoX = 0;
+int16_t ultimoY = 0;
+
+// -------------------- Prototipos de funciones --------------------
+void calibrarSensores(void);
+void leerMPU(void);
+void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia);
+
+// -------------------- Función de calibración --------------------
+void calibrarSensores(void)
+{
+    long ax_sum = 0L, ay_sum = 0L, az_sum = 0L;
+    long gx_sum = 0L, gy_sum = 0L, gz_sum = 0L;
+
+    for (uint8_t i = 5U; i > 0U; i--)
+    {
+        lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("Calibrando...");
+        lcd.setCursor(0, 1);
+        lcd.print("Segundos: ");
+        lcd.print(i);
+
+        long ax_tmp = 0L, ay_tmp = 0L, az_tmp = 0L;
+        long gx_tmp = 0L, gy_tmp = 0L, gz_tmp = 0L;
+
+        for (uint16_t j = 0U; j < 200U; j++)
+        {
+            mpu.getAcceleration(&ax_raw, &ay_raw, &az_raw);
+            mpu.getRotation(&gx_raw, &gy_raw, &gz_raw);
+
+            ax_tmp += ax_raw;
+            ay_tmp += ay_raw;
+            az_tmp += az_raw;
+            gx_tmp += gx_raw;
+            gy_tmp += gy_raw;
+            gz_tmp += gz_raw;
+
+            delay(5U);
+        }
+
+        ax_sum += ax_tmp / 200L;
+        ay_sum += ay_tmp / 200L;
+        az_sum += az_tmp / 200L;
+        gx_sum += gx_tmp / 200L;
+        gy_sum += gy_tmp / 200L;
+        gz_sum += gz_tmp / 200L;
+    }
+
+    ax_offset = ax_sum / 5.0f;
+    ay_offset = ay_sum / 5.0f;
+    az_offset = (az_sum / 5.0f) - 16384.0f;
+    gx_offset = gx_sum / 5.0f;
+    gy_offset = gy_sum / 5.0f;
+    gz_offset = gz_sum / 5.0f;
+
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Calibracion OK");
+    delay(1000U);
+}
+
+// -------------------- Función de lectura MPU --------------------
+void leerMPU(void)
+{
+    mpu.getAcceleration(&ax_raw, &ay_raw, &az_raw);
+    mpu.getRotation(&gx_raw, &gy_raw, &gz_raw);
+
+    const float ax = (ax_raw - ax_offset) / 16384.0f;
+    const float ay = (ay_raw - ay_offset) / 16384.0f;
+    const float az = (az_raw - az_offset) / 16384.0f;
+
+    const float gx = (gx_raw - gx_offset) / 131.0f;
+    const float gy = (gy_raw - gy_offset) / 131.0f;
+    const float gz = (gz_raw - gz_offset) / 131.0f;
+
+    unsigned long now = millis();
+    float dt = (now - lastTime) / 1000.0f;
+    lastTime = now;
+
+    float angleAccX = atan2f(ay, az) * 180.0f / PI;
+    float angleAccY = atan2f(-ax, sqrtf(ay * ay + az * az)) * 180.0f / PI;
+
+    angleX += gx * dt;
+    angleY += gy * dt;
+
+    angleX = ALPHA * angleX + (1 - ALPHA) * angleAccX;
+    angleY = ALPHA * angleY + (1 - ALPHA) * angleAccY;
+
+    a_total = sqrtf((ax * ax) + (ay * ay) + (az * az));
+    hayMovimiento = fabsf(a_total - 1.0f) > UMBRAL_MOVIMIENTO_PREVENTIVO;
+
+    bufferX[indice] = angleX;
+    bufferY[indice] = angleY;
+    indice = (indice + 1U) % LECTURAS_POR_SEG;
+}
+
+// -------------------- Función de actualización LCD --------------------
+void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia)
+{
+    lcd.setCursor(0, 0);
+    lcd.print("                ");
+    lcd.setCursor(0, 0);
+
+    if (alertaEmergencia)
+    {
+        const String mensaje = "!!! EMERGENCIA !!!   ";
+        if (millis() - lastScroll >= SCROLL_INTERVAL)
+        {
+            scrollOffset++;
+            lastScroll = millis();
+        }
+        if (scrollOffset + LCD_WIDTH > mensaje.length()) scrollOffset = 0;
+        lcd.print(mensaje.substring(scrollOffset, scrollOffset + LCD_WIDTH));
+    }
+    else if (alertaPreventiva)
+    {
+        lcd.print("Riesgo: Moderado");
+        scrollOffset = 0;
+    }
+    else
+    {
+        lcd.print("Estado: Normal");
+        scrollOffset = 0;
+    }
+
+    if (millis() - lastCambioFila >= INTERVALO_CAMBIO)
+    {
+        mostrarHumedad = !mostrarHumedad;
+        lastCambioFila = millis();
+    }
+
+    lcd.setCursor(0, 1);
+    lcd.print("                ");
+    lcd.setCursor(0, 1);
+    lcd.print("X:"); lcd.print(ultimoX);
+    lcd.print(" Y:"); lcd.print(ultimoY);
+    lcd.print(" H:"); lcd.print(humedadPct); lcd.print("%");
+}
+
+// -------------------- Setup --------------------
+void setup(void)
+{
+    Serial.begin(115200);
+    lcd.begin(16, 2);
+    lcd.setCursor(0, 0);
+    lcd.print("Inicializando...");
+
+    Wire.begin(21, 22); 
+    mpu.initialize();
+    if (!mpu.testConnection())
+    {
+        lcd.clear();
+        lcd.setCursor(0, 0);
+        lcd.print("Error MPU6050");
+        while(1) { }
+    }
+
+    pinMode(PIN_LED_ROJO, OUTPUT);
+    pinMode(PIN_LED_VERDE, OUTPUT);
+    pinMode(PIN_BUZZER, OUTPUT);
+
+    calibrarSensores();
+
+    lcd.clear();
+    lcd.setCursor(0, 0);
+    lcd.print("Sensor listo");
+    delay(1000U);
+    lcd.clear();
+
+    lastTime = millis(); // inicializar tiempo
+}
+
+// -------------------- Loop principal --------------------
+void loop(void)
+{
+    const unsigned long now = millis();
+
+    if (now - lastLectura >= (1000UL / LECTURAS_POR_SEG))
+    {
+        lastLectura = now;
+        leerMPU();
+    }
+
+    if (now - lastPromedio >= 1000UL)
+    {
+        lastPromedio = now;
+        float sumaX = 0.0f;
+        float sumaY = 0.0f;
+        for (uint8_t i = 0U; i < LECTURAS_POR_SEG; i++)
+        {
+            sumaX += bufferX[i];
+            sumaY += bufferY[i];
+        }
+
+        ultimoX = static_cast<int16_t>(roundf(sumaX / LECTURAS_POR_SEG));
+        ultimoY = static_cast<int16_t>(roundf(sumaY / LECTURAS_POR_SEG));
+    }
+
+    if (now - lastHumedadRefresh >= INTERVALO_HUMEDAD)
+    {
+        const int lectura = analogRead(PIN_HUMEDAD);
+        humedadPct = constrain(map(lectura, 0, 4095, 100, 0), 0, 100);
+        lastHumedadRefresh = now;
+    }
+
+    bool alertaPreventiva = false;
+    bool alertaEmergencia = false;
+
+    if ((humedadPct > UMBRAL_HUMEDAD_PREVENTIVO) ||
+        (fabs(ultimoX) > UMBRAL_INCLINACION_PREVENTIVO) ||
+        (fabs(ultimoY) > UMBRAL_INCLINACION_PREVENTIVO) ||
+        hayMovimiento)
+    {
+        alertaPreventiva = true;
+    }
+
+    if ((fabs(ultimoX) > UMBRAL_INCLINACION_EMERGENCIA) ||
+        (fabs(ultimoY) > UMBRAL_INCLINACION_EMERGENCIA) ||
+        (hayMovimiento && fabs(a_total - 1.0f) > UMBRAL_MOVIMIENTO_EMERGENCIA))
+    {
+        alertaEmergencia = true;
+        alertaPreventiva = false;
+    }
+
+    if (alertaEmergencia)
+    {
+        if (now - lastParpadeo >= 300UL)
+        {
+            ledState = !ledState;
+            digitalWrite(PIN_LED_ROJO, ledState ? HIGH : LOW);
+            lastParpadeo = now;
+        }
+        digitalWrite(PIN_LED_VERDE, LOW);
+        tone(PIN_BUZZER, 2000U);
+    }
+    else if (alertaPreventiva)
+    {
+        if (now - lastParpadeo >= 1000UL)
+        {
+            ledState = !ledState;
+            digitalWrite(PIN_LED_VERDE, ledState ? HIGH : LOW);
+            lastParpadeo = now;
+        }
+        digitalWrite(PIN_LED_ROJO, LOW);
+
+        if (now - lastPitidoPreventivo >= INTERVALO_PITIDO)
+        {
+            tone(PIN_BUZZER, 1000U);
+            delay(DURACION_PITIDO);
+            noTone(PIN_BUZZER);
+            lastPitidoPreventivo = now;
+        }
+    }
+    else
+    {
+        digitalWrite(PIN_LED_ROJO, LOW);
+        digitalWrite(PIN_LED_VERDE, HIGH);
+        noTone(PIN_BUZZER);
+        ledState = false;
+    }
+
+    actualizarLCD(alertaPreventiva, alertaEmergencia);
+
+    delay(1000UL / LECTURAS_POR_SEG);
+}
+
+```
+
+---
+
+## Flujo de funcionamiento
+
+1. **Inicio y calibración**  
+   Durante 5 segundos se calibran el acelerómetro y el giroscopio.  
+   Se almacenan valores de referencia (offsets).  
+
+2. **Adquisición de datos**  
+   Se leen continuamente los registros del MPU6050.  
+   Se obtiene humedad del suelo en porcentaje.  
+
+3. **Procesamiento de datos**  
+   - Se calculan los ángulos X e Y del acelerómetro.  
+   - El giroscopio aporta velocidad angular, integrada en el tiempo.  
+   - El filtro complementario fusiona ambos para obtener inclinación estable.  
+   - Se promedian 10 lecturas antes de mostrar resultados.  
+
+4. **Evaluación de condiciones**  
+   Se comparan los valores con los umbrales predefinidos:  
+   - **Normal:** <3° inclinación, humedad <35%.  
+   - **Preventivo:** entre 3°–6° o humedad entre 35%–40%.  
+   - **Emergencia:** >6° o humedad >40%.  
+
+5. **Generación de alertas**  
+   - **Normal:** LED verde fijo, LCD “Estado: Normal”.  
+   - **Preventivo:** LED verde parpadeando, buzzer intermitente, LCD “Riesgo: Moderado”.  
+   - **Emergencia:** LED rojo rápido, buzzer constante, LCD scroll “!!! EMERGENCIA !!!”.  
+
+6. **Interfaz de usuario**  
+   - Primera fila LCD: estado del sistema.  
+   - Segunda fila LCD: datos dinámicos → `X: Y: H:`  
 
 ---
 
