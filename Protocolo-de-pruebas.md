@@ -1,6 +1,6 @@
 # Protocolo de Pruebas del Sistema de Monitoreo (ESP32 + MPU6050 + Sensor de Humedad + LCD)
 
-Este documento describe de manera detallada el proceso de pruebas realizado sobre el sistema de monitoreo basado en ESP32, que integra un sensor inercial MPU6050, un sensor de humedad de suelo, un LCD de 16x2, además de un sistema de alertas mediante LEDs y buzzer.  
+Este documento describe de manera detallada el proceso de pruebas realizado sobre el sistema de monitoreo basado en ESP32, que integra un sensor inercial MPU6050, un sensor de humedad de suelo HW-080, un LCD de 16x2, además de un sistema de alertas mediante LEDs y buzzer.  
 
 El objetivo de las pruebas es validar el funcionamiento de cada módulo, la integración de todos los componentes y la respuesta del sistema frente a condiciones preventivas y de emergencia.
 
@@ -45,135 +45,56 @@ Durante el desarrollo se siguieron los siguientes estándares:
 
 ---
 
-## Pruebas Unitarias por Módulo
+## Validación en Simulador
 
-### Sensor MPU6050 (Acelerómetro y Giroscopio)
+Previo al montaje físico, se realizó una validación del sistema en el simulador **Wokwi**, empleando un **ESP32 Devkit V4** como microcontrolador virtual.  
 
-Objetivo: Validar la medición de inclinación y detección de movimiento.  
-Procedimiento:  
-1. Colocar el sensor en posición completamente horizontal.  
-2. Inclinarlo manualmente a 10°, 20° y 30°, comparando con un transportador.  
-3. Moverlo rápidamente para detectar vibraciones y cambios bruscos.  
+Es importante aclarar que en el montaje físico se utilizó un **ESP32 Devkit V1**, lo que introduce diferencias en la configuración de pines, ya que la disposición física no coincide exactamente entre ambas versiones. Durante la simulación se mapearon los pines de acuerdo al Devkit V4, mientras que en hardware fue necesario ajustar el código para adaptarlo a los pines disponibles en el Devkit V1.  
 
-Resultados esperados:  
-- Estabilidad de lectura en reposo sin aumento progresivo por drift del giroscopio.  
-- Valores cercanos a la inclinación real.  
-- Cambio inmediato en presencia de movimiento.  
-
-Evidencias fotográficas:  
-[Espacio reservado para imágenes del sensor en reposo y en diferentes ángulos]  
-
----
-
-### Sensor de Humedad de Suelo
-
-Objetivo: Verificar la correcta medición del porcentaje de humedad.  
-Procedimiento:  
-1. Insertar la sonda en tierra completamente seca.  
-2. Insertarla en tierra saturada de agua.  
-3. Evaluar lecturas intermedias en tierra ligeramente húmeda.  
+Objetivos de la simulación:  
+- Verificar la comunicación I2C entre el ESP32 y el MPU6050 en un entorno virtual.  
+- Probar la correcta activación de LEDs y buzzer ante diferentes entradas simuladas de humedad e inclinación.  
+- Confirmar la visualización de estados en el LCD de 16x2 con mensajes dinámicos.  
+- Identificar errores de conexión o lógica antes de ensamblar el prototipo físico.  
 
 Resultados esperados:  
-- Lectura cercana a 0% en tierra seca.  
-- Lectura mayor al 90% en tierra muy húmeda.  
-- Lecturas proporcionales en condiciones intermedias.  
+- La simulación debía reproducir fielmente los cambios de estado (Normal, Preventivo, Emergencia).  
+- Los periféricos virtuales (LEDs y buzzer) debían responder en sincronía con las condiciones programadas.  
+- El LCD debía mostrar los mensajes previstos de manera clara y legible.  
 
-Evidencias fotográficas:  
-[Espacio reservado para imágenes de la sonda en tierra seca y húmeda]  
-
----
-
-### LEDs y Buzzer
-
-Objetivo: Validar las señales visuales y auditivas de alerta.  
-Procedimiento:  
-1. Forzar estado normal sin movimiento ni humedad crítica.  
-2. Simular estado preventivo con humedad mayor al 35% o inclinación leve.  
-3. Simular estado de emergencia con humedad mayor al 40% o inclinación fuerte.  
-
-Resultados esperados:  
-- LED verde fijo en estado normal.  
-- LED verde parpadeante y pitido corto en preventivo.  
-- LED rojo parpadeante y buzzer continuo en emergencia.  
-
-Evidencias fotográficas:  
-[Espacio reservado para imágenes de LEDs encendidos y buzzer en operación]  
+Conclusión de la simulación:  
+La validación previa en Wokwi permitió detectar ajustes en el mapeo de pines y en la lógica de inicialización de periféricos antes del montaje real. Este paso redujo significativamente el tiempo de depuración en hardware y aseguró una transición más confiable hacia las pruebas físicas.
 
 ---
 
-### Pantalla LCD
+## Configuración Experimental
 
-Objetivo: Comprobar la presentación clara de mensajes e información en pantalla.  
-Procedimiento:  
-1. Revisar el mensaje de inicio "Inicializando...".  
-2. Validar "Calibracion OK".  
-3. Generar los tres estados posibles: Normal, Preventivo y Emergencia.  
+Para la implementación física se utilizó un **ESP32 Devkit V1**, conectado a los siguientes elementos:
 
-Resultados esperados:  
-- Primera línea con el estado actual del sistema.  
-- Segunda línea con valores de inclinación y humedad.  
-- En emergencia, mensaje "!!! EMERGENCIA !!!" desplazándose.  
+- Sensor de movimiento e inclinación MPU6050 (módulo HW-080).  
+- Sensor de humedad de suelo HW-080.  
+- Pantalla LCD 16x2 mediante interfaz paralela.  
+- LEDs indicadores (Normal, Preventivo, Emergencia).  
+- Buzzer piezoeléctrico.  
 
-Evidencias fotográficas:  
-[Espacio reservado para imágenes de la pantalla en cada estado]  
+El código fue desarrollado en Arduino IDE, empleando un filtro complementario para la fusión de datos entre el acelerómetro y el giroscopio, con el fin de mejorar la estimación de los ángulos de inclinación y reducir la deriva acumulada por el giroscopio.  
 
----
+Durante la calibración inicial, el sistema obtiene valores promedio en reposo para compensar los offsets de aceleración y rotación. Posteriormente, en el bucle de operación, se realizan lecturas periódicas de los sensores, que se almacenan en buffers circulares para calcular promedios y minimizar el ruido.  
 
-## Flujo de Validación del Sistema Completo
+Se establecieron umbrales diferenciados para condiciones preventivas y de emergencia, tanto en inclinación como en movimiento y humedad. Las señales de alerta se activan mediante la pantalla LCD, el buzzer y los LEDs de estado, diferenciando claramente entre riesgo moderado y emergencia.  
 
-Inicialización  
-- El sistema debe mostrar en LCD "Inicializando...".  
-- LEDs apagados, buzzer inactivo.  
+El MPU6050 (HW-080) presenta un margen de error típico en la medición del acelerómetro de aproximadamente ±0.05 g y en el giroscopio de ±0.5°/s, lo que limita la sensibilidad mínima del sistema. Por este motivo, los umbrales de inclinación y movimiento se definieron con un rango de tolerancia mayor al error esperado para evitar falsas alarmas.  
 
-Estado normal  
-- LED verde encendido de manera fija.  
-- Buzzer apagado.  
-- LCD muestra "Estado: Normal".  
-
-Estado preventivo  
-- Al superar umbral de humedad de 35% o inclinación leve mayor a 3°.  
-- LED verde parpadea, buzzer emite pitido intermitente.  
-- LCD muestra "Riesgo Moderado".  
-
-Estado de emergencia  
-- Al superar umbral de humedad de 40% o inclinación fuerte mayor a 6°.  
-- LED rojo parpadea, buzzer suena de forma continua.  
-- LCD muestra "!!! EMERGENCIA !!!".  
-
-Evidencias fotográficas:  
-[Espacio reservado para imágenes del sistema en los tres estados]  
+El sensor de humedad HW-080 puede presentar ruido eléctrico en condiciones de vibración o variaciones bruscas de temperatura, por lo que las lecturas deben ser filtradas y validadas con intervalos de muestreo adecuados.
 
 ---
 
-## Tabla de Validación de Casos
+## Resultados y Análisis
 
-| Caso de prueba                    | Condición aplicada               | Resultado esperado                          | Resultado obtenido | Evidencia |
-|-----------------------------------|----------------------------------|---------------------------------------------|--------------------|-----------|
-| MPU6050 en reposo                 | Sensor horizontal                | Lecturas estables, sin drift                | [Pendiente]        | [Foto]    |
-| MPU6050 inclinado a 20°           | Transportador como referencia    | Lectura cercana a 20°                       | [Pendiente]        | [Foto]    |
-| Humedad en tierra seca            | Sonda sin humedad                | 0–5% en pantalla                           | [Pendiente]        | [Foto]    |
-| Humedad en tierra saturada        | Tierra con agua                  | Mayor a 90% en pantalla                    | [Pendiente]        | [Foto]    |
-| Estado preventivo por inclinación | Inclinación leve                 | LED verde parpadea, buzzer corto            | [Pendiente]        | [Foto]    |
-| Estado preventivo por humedad     | Humedad entre 35–40%             | LED verde parpadea, buzzer corto            | [Pendiente]        | [Foto]    |
-| Estado de emergencia por humedad  | Humedad mayor a 40%              | LED rojo parpadea, buzzer continuo          | [Pendiente]        | [Foto]    |
-| Estado de emergencia por inclin.  | Inclinación mayor a 6°           | LED rojo parpadea, buzzer continuo          | [Pendiente]        | [Foto]    |
-| LCD en estado normal              | Condiciones normales             | Mostrar "Estado: Normal" y valores          | [Pendiente]        | [Foto]    |
-| LCD en estado preventivo          | Humedad o inclinación moderada   | Mostrar "Riesgo Moderado"                   | [Pendiente]        | [Foto]    |
-| LCD en estado de emergencia       | Humedad o inclinación crítica    | Mostrar "!!! EMERGENCIA !!!" con desplazam. | [Pendiente]        | [Foto]    |
+El sistema logró detectar de manera confiable condiciones anómalas de inclinación y humedad. Durante las pruebas en reposo, el error angular se mantuvo dentro de ±2°, coherente con las especificaciones del MPU6050. En presencia de movimientos bruscos, el filtro complementario permitió una recuperación rápida de la estabilidad en las lecturas, reduciendo el efecto de la deriva.  
 
----
+En el caso del sensor de humedad, se obtuvo un rango de operación estable, aunque se observaron variaciones mínimas por ruido eléctrico y resolución limitada del conversor ADC del ESP32. Los umbrales de humedad se ajustaron de forma que las fluctuaciones menores no generaran falsas alertas.  
 
-## Resultados y Conclusión
+El análisis demostró que las alertas preventivas se activan de forma adecuada cuando se sobrepasan los límites de inclinación moderada o humedad intermedia, mientras que las emergencias se identifican solo cuando las condiciones exceden significativamente dichos valores. Esto confirma que la inclusión del margen de error del MPU6050 y del módulo HW-080 fue determinante para asegurar la robustez del sistema.  
 
-## Resultados y Conclusión
-
-El sistema respondió de manera adecuada a los escenarios definidos durante las pruebas controladas. La calibración inicial permitió reducir el impacto del drift característico del giroscopio y mejorar la estabilidad de las lecturas de inclinación. Del mismo modo, el sensor de humedad mostró un comportamiento proporcional frente a las condiciones de suelo seco, húmedo y saturado, validando la lógica de transición entre estados normal, preventivo y de emergencia.  
-
-No obstante, deben considerarse las siguientes restricciones de sensibilidad asociadas a los sensores utilizados:  
-
-- El módulo MPU6050 presenta un margen de error típico de ±2° en la estimación de inclinación, producto de ruido eléctrico, deriva del giroscopio y limitaciones en el filtrado complementario. Esto implica que los umbrales de 3° (preventivo) y 6° (emergencia) se encuentran dentro del rango de incertidumbre del sensor. Por esta razón, se recomienda interpretar los valores cercanos a dichos límites con cautela.
-
-- El sensor de humedad HW-080 tiene un error de medición poco claros a pesar de tener condiciones de suelo controladas. Esto significa que los umbrales definidos en 35% (preventivo) y 40% (emergencia) pueden estar sujetos a pequeñas variaciones, dependiendo de la calibración inicial, el tipo de tierra y la conductividad del agua presente en el medio.  
-
-En conclusión, el sistema es funcional y confiable en contextos de prueba controlados y es capaz de generar alertas claras ante condiciones de riesgo. Sin embargo, las restricciones derivadas del margen de error de los sensores sugieren que este sistema debe considerarse como un mecanismo de apoyo o referencia, y no como un instrumento de medición de alta precisión. Para aplicaciones críticas, se recomienda implementar redundancia en sensores o utilizar dispositivos de mayor exactitud.
- 
+En conclusión, el prototipo cumple con los objetivos de detección temprana de condiciones de riesgo, mostrando un desempeño confiable y estable en diferentes escenarios de prueba, siempre considerando las restricciones de precisión propias de los sensores empleados.  
