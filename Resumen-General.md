@@ -1,5 +1,14 @@
 ## Resumen general
 
+En la región de Sabana Centro, Cundinamarca, las fuertes precipitaciones registradas en los últimos años han desencadenado graves deslizamientos de tierra que han afectado a comunidades enteras, causando daños en viviendas, bloqueos viales y la declaración de estados de calamidad pública. Solo en mayo de 2025, en municipios como Tabio y Cajicá, estos eventos dejaron más de 2.200 familias damnificadas y colapsos viales de gran impacto
+. Esta realidad pone en evidencia la necesidad de contar con herramientas tecnológicas que permitan monitorear y detectar señales tempranas de inestabilidad en taludes, de manera que se puedan prevenir desastres y proteger vidas humanas.
+
+El presente proyecto busca dar respuesta a este desafío mediante el desarrollo de un prototipo IoT funcional diseñado para la detección temprana de deslizamientos. El sistema integra sensores capaces de medir variables críticas como inclinación del terreno, vibración y humedad del suelo. A partir de la fusión lógica de al menos tres de estas señales, se genera una alerta válida y confiable, que es emitida “in situ” por medio de alarmas físicas y visualización local de datos, sin necesidad de depender de redes de comunicación externas.
+
+La propuesta no solo se centra en el aspecto tecnológico, sino también en el impacto social y ambiental que tiene. Al brindar un mecanismo preventivo, se busca reducir el número de familias afectadas, mejorar la capacidad de reacción de las autoridades locales y promover la resiliencia de las comunidades asentadas en zonas de alto riesgo. Asimismo, este prototipo contribuye a fortalecer la cultura de prevención y a demostrar cómo la ingeniería puede convertirse en un aliado estratégico en la gestión de riesgos naturales.
+
+En el proceso de desarrollo se abordan todas las etapas de diseño ingenieril: desde la identificación de restricciones técnicas, económicas y ambientales, hasta la implementación de la arquitectura hardware–software, la validación experimental del sistema y la documentación en formato wiki.
+
 ## Motivación
 
 Diversas variables y condiciones como las fuertes precipitaciones que afectan interrumpidamente a regiones como la Sabana Centro-Cundinamarca han provocado en los ultimos años graves deslizamientos de tierra en taludes, con perdias humanas, daños en infraestructura vial, afectaciones economicas y sociales y demás. La magnitud de estos sucesos, sumados a la vulnerabilidad presente en las comunidades asesntadas en estas zonas, evidencian una necesidad clara de desarrollar soluciones tecnológicas que permitan detectar de forma temprana la inestabilidad en estos taludes y poder tener mecanismos de alerta oportuna.
