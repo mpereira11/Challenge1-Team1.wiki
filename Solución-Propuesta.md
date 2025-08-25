@@ -558,7 +558,7 @@ void loop(void)
 
 ---
 
-## Flujo de funcionamiento
+# Flujo de funcionamiento
 
 1. **Inicio y calibración**  
    Durante 5 segundos se calibran el acelerómetro y el giroscopio.  
@@ -591,7 +591,7 @@ void loop(void)
 
 ---
 
-### Referencias
+# Referencias
 
 - Normas y estándares de cableado estructurado.  
 - IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.  
