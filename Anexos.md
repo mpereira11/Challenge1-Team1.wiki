@@ -166,5 +166,7 @@ Alimentacion --> Sensores
 * [HW-080 GUIDE PROJECT.pdf](https://github.com/user-attachments/files/21961646/HW-080.GUIDE.PROJECT.pdf)
 * [MANUAL-BASICO-NODEMCU-ESP32-ARDUINO.pdf](https://github.com/user-attachments/files/21961647/MANUAL-BASICO-NODEMCU-ESP32-ARDUINO.pdf)
 
+## Documentos de Apoyo
+[Investigación_Consensus.pdf](https://github.com/user-attachments/files/21961886/En_un_sistema_de_monitoreo_de_deslizamientos_que_u.pdf)
 
 ---
