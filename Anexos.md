@@ -161,4 +161,10 @@ Alimentacion --> Sensores
 
 ```
 
+## Datasheets y Guías electrónica
+* [MPU-6000.PDF](https://github.com/user-attachments/files/21961645/MPU-6000.PDF)
+* [HW-080 GUIDE PROJECT.pdf](https://github.com/user-attachments/files/21961646/HW-080.GUIDE.PROJECT.pdf)
+* [MANUAL-BASICO-NODEMCU-ESP32-ARDUINO.pdf](https://github.com/user-attachments/files/21961647/MANUAL-BASICO-NODEMCU-ESP32-ARDUINO.pdf)
+
+
 ---
