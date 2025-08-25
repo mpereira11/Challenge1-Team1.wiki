@@ -576,6 +576,45 @@ void loop() {
    - Segunda fila LCD: datos dinámicos → `X: Y: H:`  
 
 ---
+## Ecosistema IoT de la Solución Propuesta
+
+La solución se sustenta sobre un ecosistema IoT diseñado con un enfoque modular, robusto y completamente autónomo que no depende de redes externas ni servicios en la nube. Este entorno integrado abarca desde la adquisición de datos hasta la interfaz de usuario, pasando por la lógica de fusión de sensores y la generación de alertas locales.
+
+1. Adquisición de datos y calibración automática
+
+El sistema inicia con una fase de calibración del acelerómetro y giroscopio durante los primeros 5 segundos de arranque, donde se calculan offsets críticos para asegurar lecturas precisas. Posteriormente, el microcontrolador (ESP32) realiza lecturas continuas de inclinación (MPU6050) y humedad del suelo, consolidándolas mediante un filtro complementario que fusiona los datos de acelerómetro y giroscopio para ofrecer una estimación estable de la inclinación.
+
+2. Procesamiento local y fusión de sensores
+
+La lógica de procesamiento se apoya en la fusión de señales sensoriales: se promedian grupos de diez lecturas antes de proseguir con la evaluación de condiciones. Esto mejora significativamente la resistencia al ruido y a lecturas erráticas. El estado del sistema se clasifica en tres niveles —Normal, Preventivo o Emergencia— según umbrales predefinidos para inclinación y humedad.
+
+3. Generación de alertas completamente local
+
+Las alertas se activan sin ningún tipo de conectividad externa:
+
+* Estado Normal: LED verde encendido de manera constante; pantalla LCD muestra “Estado: Normal”.
+
+* Estado Preventivo: LED verde parpadeando, buzzer sonando intermitentemente y pantalla LCD muestra “Riesgo: Moderado”.
+
+* Estado Emergencia: LED rojo parpadeando rápidamente, buzzer emitiendo señal continua y mensaje en desplazamiento en la pantalla LCD con “!!! EMERGENCIA !!!”.
+
+Este enfoque garantiza que la alerta sea inmediata, clara y perceptible, incluso sin acceso a redes o servicios externos.
+
+4. Diseño modular y escalabilidad
+
+El sistema IoT se organizó en tres módulos principales:
+
+* Adquisición de datos, con filtrado inicial de señales.
+
+* Procesamiento y lógica de fusión, que define estados con base en varias señales.
+
+* Notificación local, con actuadores visibles y auditivos.
+
+5. Conclusión del ecosistema IoT
+
+Este ecosistema IoT demuestra una coherencia técnica y operacional sobresaliente. Se trata de una solución altamente autónoma, con capacidad de monitoreo en tiempo real, alerta inmediata y modularidad para futuras mejoras. El diseño asegura una respuesta confiable en condiciones críticas, priorizando la seguridad, eficiencia y escalabilidad desde un enfoque embebido integral.
+
+---
 
 # Referencias
 
