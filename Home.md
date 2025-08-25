@@ -24,39 +24,29 @@ Este documento sigue la secuencia de la rúbrica de evaluación y presenta tanto
 En esta sección se documenta el proceso de diseño según los criterios de la rúbrica.
 
 1. Restricciones del proyecto  
-   - [Restricciones de hardware y software](Restricciones)  
-   - [Limitaciones y consideraciones del entorno](Restricciones#limitaciones)
+   - [Restricciones de hardware y software](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta)  
 
 2. Arquitectura del sistema  
-   - [Diagrama general del sistema](Arquitectura)  
-   - [Flujo de datos y componentes](Arquitectura#flujo)
+   - [Diagrama general del sistema](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#arquitectura-propuesta)  
+   - [Flujo de datos y componentes](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#diagramas-uml)
 
-3. Fusión de sensores y lógica de decisión  
-   - [Algoritmo de fusión (Complementary Filter)](Algoritmo)  
-   - [Umbrales preventivos y de emergencia](Algoritmo#umbrales)  
-   - [Manejo de falsas alarmas](Algoritmo#validacion)
-
-4. Prototipo y firmware  
-   - [Código fuente comentado](Codigo)  
-   - [Calibración y robustez](Codigo#calibracion)  
-   - [Uso de librerías y estándares](Codigo#estandares)
-
+3. Prototipo y firmware  
+   - [Algoritmo de fusión](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#implementaci%C3%B3n-del-c%C3%B3digo-fuente)  
+   - [Umbrales preventivos y de emergencia](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#flujo-de-funcionamiento)
 ---
 
 ## Validación Experimental
 La validación cuantitativa es fundamental para demostrar desempeño.
 
-- [Metodología de pruebas](Validacion#metodologia)  
-- [Datos experimentales (CSV / gráficas)](Validacion#datos)  
-- [Análisis de sensibilidad y especificidad](Validacion#analisis)  
-- [Discusión de resultados](Validacion#discusion)
+- [Metodología de pruebas](https://github.com/mpereira11/Challenge1-Team1/wiki/Protocolo-de-pruebas)  
+- [Discusión de resultados](https://github.com/mpereira11/Challenge1-Team1/wiki/Resultados-y-An%C3%A1lisis)
 
  Video demostrativo: [Ver en YouTube](https://youtu.be/Bb1FJJxWq5c)  
 
 ---
 
 ## Documentación Técnica
-- [Diagramas UML](Documentacion#uml)  
+- [Diagramas UML](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#desarrollo-te%C3%B3rico-modular)  
 - [Referencias normativas y estándares aplicados](Documentacion#normas)  
 - [Esquema de montaje y alimentación](Documentacion#montaje)  
 
@@ -64,24 +54,31 @@ La validación cuantitativa es fundamental para demostrar desempeño.
 
 ## Autoaprendizaje y Reflexión
 - [Nuevos conceptos aprendidos](Aprendizaje#conceptos)  
-- [Dificultades y cómo las resolvimos](Aprendizaje#retos)  
-- [Lecciones aprendidas y mejoras futuras](Aprendizaje#mejoras)
+- [Dificultades y cómo las resolvimos](https://github.com/mpereira11/Challenge1-Team1/wiki/Resultados-y-An%C3%A1lisis#configuraci%C3%B3n-experimental)  
+- [Lecciones aprendidas y mejoras futuras](https://github.com/mpereira11/Challenge1-Team1/wiki/Resultados-y-An%C3%A1lisis#resultados-y-an%C3%A1lisis)
 
 ---
 
 ## Equipo
-- Integrantes: nombres + roles  
-- Repositorio de código: [GitHub Repo](link-repo)  
-- Contacto: correo/Teams
+- Integrantes: Martin Pereira Alcande, Nicolás Muñoz Sendoya, Nicolás Cáceres Parra. 
+### Actas de reunión.
 
 ---
 
 ## Referencias
 Incluye artículos, datasheets, normas y documentación utilizada en el proyecto.  
 
-- [IEEE 21451 - Smart Transducer Interface](https://standards.ieee.org)  
-- [Datasheet MPU6050](https://invensense.tdk.com/products/motion-tracking/6-axis/mpu-6050/)  
-- [ISO 31000 - Gestión de Riesgos](https://www.iso.org/iso-31000-risk-management.html)  
-- Otros recursos citados en la wiki.
+- Torres, B. A. (2012). Deslizamientos en taludes inducidos por altas precipitaciones en vías intermunicipales en Colombia. Recuperado de, 198441822.
+- Gosteva, T. P., & Moreno, M. A. G. (2021). Análisis de variables físicas relacionadas con taludes de tierra. DESARROLLO E INNOVACIÓN EN INGENIERÍA, 109.
+- Serna, E. (2021). Desarrollo e innovación en ingeniería. ANTIOQUIA: INSTITUTO ANTIOQUEÑO DE INVESTIGACION.
+- Normas y estándares de cableado estructurado.
+- IEEE Std 1100 – Recommended Practice for Powering and Grounding Electronic Equipment.
+- Bohórquez, L., Martínez, S., & Gallego, H. A. (2012). Diseño y construcción de un prototipo autónomo para la práctica experimental de laboratorios de física. Scientia et Technica, 17(52), 155–164.
+- IPC-2221 – Generic Standard on Printed Board Design.
+- Lozano Ruiz, J. A. (2022). Lineamientos de documentación de código para proyectos de software. Universidad Distrital.
+- Narváez-Narváez, D. (2023). Deuda de la documentación en el desarrollo ágil de software. SciELO.
+- ISO/IEC/IEEE 24765:2017 – Systems and software engineering — Vocabulary.
+- IEEE 829 – Standard for Software Test Documentation.
+- Galeano, G. Programación de sistemas embebidos en C.
 
 ---
