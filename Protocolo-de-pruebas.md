@@ -47,9 +47,12 @@ Durante el desarrollo se siguieron los siguientes estándares:
 
 ## Validación en Simulador
 
-Previo al montaje físico, se realizó una validación del sistema en el simulador **Wokwi**, empleando un **ESP32 Devkit V4** como microcontrolador virtual.  
+Previo al montaje físico, se realizó una validación del sistema en el simulador **Wokwi**, empleando un **ESP32 Devkit V4** como microcontrolador virtual.
 
-Es importante aclarar que en el montaje físico se utilizó un **ESP32 Devkit V1**, lo que introduce diferencias en la configuración de pines, ya que la disposición física no coincide exactamente entre ambas versiones. Durante la simulación se mapearon los pines de acuerdo al Devkit V4, mientras que en hardware fue necesario ajustar el código para adaptarlo a los pines disponibles en el Devkit V1.  
+<img width="1050" height="572" alt="image" src="https://github.com/user-attachments/assets/5f718368-2625-40a0-a90c-f2da1dcee675" />
+
+
+Es importante aclarar que en el montaje físico se utilizó un **ESP32 Devkit V1**, lo que introduce diferencias en la configuración de pines, ya que la disposición física no coincide exactamente entre ambas versiones. Durante la simulación se mapearon los pines de acuerdo al Devkit V4, mientras que en hardware fue necesario ajustar el código para adaptarlo a los pines disponibles en el Devkit V1. Tras una investigación más profunda, se descubrió que es posible generar el simulador con la versión física DevKitV1, pero ya es un aspecto a mejorar para el futuro.
 
 Otro aspecto importante es que **Wokwi no dispone del sensor de humedad HW-080 en su librería de componentes**, por lo que se implementó la lógica de humedad a través de un potenciómetro, simulando así las variaciones de humedad en el suelo.  
 
