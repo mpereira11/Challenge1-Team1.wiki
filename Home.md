@@ -1,7 +1,6 @@
 # Sistema IoT de Monitoreo Preventivo y de Emergencia
 
-Bienvenidos a la documentación de nuestro proyecto para el Challenge IoT.  
-Este espacio describe el diseño ingenieril, la validación experimental, los aprendizajes y la documentación técnica de la solución desarrollada por el equipo.
+Bienvenidos a la documentación de nuestro proyecto para el Challenge IoT. Este espacio describe el diseño ingenieril, la validación experimental, los aprendizajes y la documentación técnica de la solución desarrollada por el equipo para este primer reto de Internet de las Cosas. A continuación se describe a grandes razgos el proyecto y sus secciones principales.
 
 ---
 
