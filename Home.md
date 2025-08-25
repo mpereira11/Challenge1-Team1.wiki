@@ -6,9 +6,8 @@ Este espacio describe el diseño ingenieril, la validación experimental, los ap
 ---
 
 ## Introducción
-El proyecto consiste en un sistema de monitoreo in-situ que detecta condiciones de riesgo a partir de la inclinación del terreno, la vibración y la humedad del suelo, generando alertas preventivas y de emergencia a través de notificación local (LCD, LEDs, buzzer).
+El proyecto consiste en un sistema de monitoreo in-situ que detecta condiciones de riesgo a partir de la inclinación del terreno, la vibración y la humedad del suelo, generando alertas preventivas y de emergencia a través de notificación local (LCD, LEDs, buzzer). [(Ver Resumen general).](https://github.com/mpereira11/Challenge1-Team1/wiki/Resumen-Proyecto-IoT)
 
-Este documento sigue la secuencia de la rúbrica de evaluación y presenta tanto el proceso de diseño como los resultados obtenidos.
 
 ---
 
@@ -21,7 +20,6 @@ Este documento sigue la secuencia de la rúbrica de evaluación y presenta tanto
 ---
 
 ## Diseño Ingenieril
-En esta sección se documenta el proceso de diseño según los criterios de la rúbrica.
 
 1. Restricciones del proyecto  
    - [Restricciones de hardware y software](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta)  
@@ -36,8 +34,6 @@ En esta sección se documenta el proceso de diseño según los criterios de la r
 ---
 
 ## Validación Experimental
-La validación cuantitativa es fundamental para demostrar desempeño.
-
 - [Metodología de pruebas](https://github.com/mpereira11/Challenge1-Team1/wiki/Protocolo-de-pruebas)  
 - [Discusión de resultados](https://github.com/mpereira11/Challenge1-Team1/wiki/Resultados-y-An%C3%A1lisis)
 
@@ -75,7 +71,6 @@ La validación cuantitativa es fundamental para demostrar desempeño.
 ---
 
 ## Referencias
-Incluye artículos, datasheets, normas y documentación utilizada en el proyecto.  
 
 > - Torres, B. A. (2012). Deslizamientos en taludes inducidos por altas precipitaciones en vías intermunicipales en Colombia. Recuperado de, 198441822.
 > - Gosteva, T. P., & Moreno, M. A. G. (2021). Análisis de variables físicas relacionadas con taludes de tierra. DESARROLLO E INNOVACIÓN EN INGENIERÍA, 109.
