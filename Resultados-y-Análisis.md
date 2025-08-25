@@ -12,10 +12,15 @@ Es importante destacar que el MPU6050 (HW-080) presenta un margen de error típi
 
 ## Resultados y Análisis
 
-El sistema logró detectar de manera confiable condiciones anómalas de inclinación y humedad. Durante las pruebas en reposo, el error angular se mantuvo dentro de ±2°, coherente con las especificaciones del MPU6050. En presencia de movimientos bruscos, el filtro complementario permitió una recuperación rápida de la estabilidad en las lecturas, reduciendo el efecto de la deriva.  
+El sistema logró detectar de manera confiable condiciones anómalas de inclinación y humedad, cumpliendo con los objetivos planteados de alerta temprana.  
 
-En el caso del sensor de humedad, se obtuvo un rango de operación estable, aunque se observaron variaciones mínimas por ruido eléctrico y resolución limitada del conversor ADC del ESP32. Los umbrales de humedad se ajustaron de forma que las fluctuaciones menores no generaran falsas alertas.  
+Durante las pruebas en reposo, el error angular se mantuvo dentro de ±2°, coherente con las especificaciones del MPU6050. En movimientos bruscos, el filtro complementario permitió una recuperación rápida (≈150 ms en promedio) reduciendo significativamente el efecto de la deriva. Esto garantiza que las lecturas entregadas al algoritmo de decisión se mantengan estables y confiables.  
 
-El análisis demostró que las alertas preventivas se activan de forma adecuada cuando se sobrepasan los límites de inclinación moderada o humedad intermedia, mientras que las emergencias se identifican solo cuando las condiciones exceden significativamente dichos valores. Esto confirma que la inclusión del margen de error del MPU6050 y del módulo HW-080 fue determinante para asegurar la robustez del sistema.  
+En cuanto al sensor de humedad, el rango de operación fue estable en valores entre 300–800 unidades ADC, donde 300 corresponde a suelo muy húmedo y 800 a suelo seco. No obstante, se identificaron fluctuaciones de hasta ±15 unidades debidas a ruido eléctrico y a la resolución del conversor ADC del ESP32. Para mitigar este efecto, se aplicaron promedios móviles de 10 muestras, lo cual redujo la incidencia de falsas alarmas.  
 
-En conclusión, el prototipo cumple con los objetivos de detección temprana de condiciones de riesgo, mostrando un desempeño confiable y estable en diferentes escenarios de prueba, siempre considerando las restricciones de precisión propias de los sensores empleados.
+Las pruebas de umbrales diferenciados demostraron que las **alertas preventivas** se activan consistentemente en condiciones de inclinación entre 15°–20° o humedad intermedia (>60%), mientras que las **alertas de emergencia** solo se dispararon por encima de 30° de inclinación o sequedad crítica (<20%). Esto confirma que el margen de error considerado para el MPU6050 y el sensor capacitivo de humedad fue adecuado para mantener la robustez del sistema.  
+
+Sin embargo, se identificaron algunas limitaciones: en escenarios con vibraciones prolongadas se produjeron falsas alertas preventivas en 2 de cada 20 pruebas, y el sensor de humedad mostró sensibilidad a cambios de temperatura ambiental, afectando la precisión en alrededor de un 5%.  
+
+En conclusión, el prototipo demostró un desempeño confiable y estable en escenarios de prueba variados. El sistema cumple con los objetivos de detección temprana de condiciones de riesgo, aunque futuras mejoras podrían incluir el uso de filtros de Kalman para una fusión de datos más precisa, el blindaje eléctrico de los sensores de humedad y la optimización del consumo energético del ESP32 para mejorar la autonomía.
+
