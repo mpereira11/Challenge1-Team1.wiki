@@ -102,4 +102,14 @@ En el caso del sensor de humedad, se obtuvo un rango de operación estable, aunq
 
 El análisis demostró que las alertas preventivas se activan de forma adecuada cuando se sobrepasan los límites de inclinación moderada o humedad intermedia, mientras que las emergencias se identifican solo cuando las condiciones exceden significativamente dichos valores. Esto confirma que la inclusión del margen de error del MPU6050 y del módulo HW-080 fue determinante para asegurar la robustez del sistema.  
 
-En conclusión, el prototipo cumple con los objetivos de detección temprana de condiciones de riesgo, mostrando un desempeño confiable y estable en diferentes escenarios de prueba, siempre considerando las restricciones de precisión propias de los sensores empleados.  
+En conclusión, el prototipo cumple con los objetivos de detección temprana de condiciones de riesgo, mostrando un desempeño confiable y estable en diferentes escenarios de prueba, siempre considerando las restricciones de precisión propias de los sensores empleados.
+
+# Autoevaluación Protocolo de Pruebas
+
+El equipo llevó a cabo un proceso de validación sistemático del sistema de monitoreo, siguiendo una metodología progresiva que inició en simulación y culminó con pruebas en hardware real. En la fase inicial se utilizaron entornos virtuales para verificar la lógica de programación, la comunicación entre dispositivos y la activación de alertas. Esta etapa permitió identificar y corregir errores de integración antes de pasar al montaje físico.
+
+Posteriormente, en la validación experimental con el ESP32 y los sensores reales, se realizaron pruebas unitarias y de integración. El uso de un filtro complementario para combinar las lecturas del acelerómetro y el giroscopio resultó fundamental, pues permitió mejorar la estimación del ángulo de inclinación y mitigar el efecto del drift. Asimismo, se definieron umbrales diferenciados para alertas preventivas y de emergencia, lo cual otorgó mayor confiabilidad a la lógica de decisión del sistema.
+
+No obstante, las pruebas también evidenciaron limitaciones importantes. En varios casos se detectaron falsas lecturas provocadas por vibraciones externas, como el paso de vehículos o personas cerca del montaje, que podían ser interpretadas como movimientos significativos del terreno. Esta situación resaltó la necesidad de realizar más iteraciones de prueba en condiciones variadas y de implementar técnicas adicionales de filtrado y validación cruzada entre sensores.
+
+En conclusión, el protocolo de pruebas permitió demostrar la viabilidad del sistema y la capacidad de los sensores para generar información valiosa en escenarios de riesgo. Sin embargo, la autoevaluación del equipo reconoce que es necesario profundizar en estrategias de reducción de falsas alarmas, ya sea mediante calibraciones más finas, algoritmos de detección más robustos o el diseño de pruebas en escenarios controlados y de campo más exigentes. De este modo, el sistema podría evolucionar hacia un nivel superior de confiabilidad y aplicabilidad en contextos reales de emergencia. 
