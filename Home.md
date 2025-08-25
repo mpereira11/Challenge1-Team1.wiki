@@ -60,7 +60,7 @@ El proyecto consiste en un sistema de monitoreo in-situ que detecta condiciones 
 * Nicolás Muñoz Sendoya
 * Nicolás Cáceres Parra.
 
-### Actas de reuniónes
+### Actas de reuniones
 
 * [Acta_de_Reunion_3.pdf](https://github.com/user-attachments/files/21961411/Acta_de_Reunion_3.pdf)
 * [Acta_de_Reunion_2.pdf](https://github.com/user-attachments/files/21961414/Acta_de_Reunion_2.pdf)
