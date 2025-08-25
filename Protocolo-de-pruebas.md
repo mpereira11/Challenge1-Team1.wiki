@@ -48,9 +48,309 @@ Durante el desarrollo se siguieron los siguientes estándares:
 ## Validación en Simulador
 
 Previo al montaje físico, se realizó una validación del sistema en el simulador **Wokwi**, empleando un **ESP32 Devkit V4** como microcontrolador virtual.
+### Esquema de interconexión simulador
 
-<img width="1050" height="572" alt="image" src="https://github.com/user-attachments/assets/5f718368-2625-40a0-a90c-f2da1dcee675" />
+<img width="1250" height="772" alt="image" src="https://github.com/user-attachments/assets/5f718368-2625-40a0-a90c-f2da1dcee675" />
 
+### Código de simulación
+
+```
+#include <Wire.h>
+#include <MPU6050.h>
+#include <LiquidCrystal.h>
+#include <Arduino.h>
+
+// -------------------- Pines originales del simulador --------------------
+// LCD 16x2
+const uint8_t PIN_RS = 19;
+const uint8_t PIN_EN = 23;
+const uint8_t PIN_D4 = 18;
+const uint8_t PIN_D5 = 17;
+const uint8_t PIN_D6 = 16;
+const uint8_t PIN_D7 = 4;
+
+// LEDs y buzzer
+const uint8_t PIN_LED_ROJO = 25;
+const uint8_t PIN_LED_VERDE = 26;
+const uint8_t PIN_BUZZER = 27;
+
+// Potenciómetro en lugar de H-080
+const uint8_t PIN_POT = 35;
+
+// -------------------- LCD --------------------
+LiquidCrystal lcd(PIN_RS, PIN_EN, PIN_D4, PIN_D5, PIN_D6, PIN_D7);
+const int LCD_WIDTH = 16;
+
+// -------------------- MPU6050 --------------------
+MPU6050 mpu;
+int16_t ax_raw, ay_raw, az_raw;
+int16_t gx_raw, gy_raw, gz_raw;
+float ax_offset = 0, ay_offset = 0, az_offset = 0;
+float gx_offset = 0, gy_offset = 0, gz_offset = 0;
+float angleX = 0, angleY = 0, angleZ = 0;
+bool hayMovimiento = false;
+float a_total = 0;
+
+// -------------------- Buffers y temporización --------------------
+const uint8_t LECTURAS_POR_SEG = 10;
+float bufferX[LECTURAS_POR_SEG] = {0};
+float bufferY[LECTURAS_POR_SEG] = {0};
+uint8_t indice = 0;
+unsigned long lastLectura = 0;
+unsigned long lastPromedio = 0;
+unsigned long lastHumedadRefresh = 0;
+unsigned long lastPitidoPreventivo = 0;
+unsigned long lastCambioFila = 0;
+unsigned long lastScroll = 0;
+unsigned long lastParpadeo = 0;
+
+const unsigned long INTERVALO_HUMEDAD = 1000;
+const unsigned long INTERVALO_PITIDO = 2000;
+const unsigned long DURACION_PITIDO = 200;
+const unsigned long INTERVALO_CAMBIO = 2000;
+const unsigned long SCROLL_INTERVAL = 400;
+const unsigned long INTERVALO_PARPADEO_EMERGENCIA = 300;
+const unsigned long INTERVALO_PARPADEO_PREVENTIVA = 1000;
+
+bool mostrarHumedad = true;
+bool ledState = false;
+static int scrollOffset = 0;
+
+int16_t ultimoX = 0;
+int16_t ultimoY = 0;
+int humedadPct = 0;
+
+// -------------------- Umbrales --------------------
+const float UMBRAL_MOVIMIENTO_PREVENTIVO = 0.03;
+const float UMBRAL_MOVIMIENTO_EMERGENCIA = 0.06;
+const int16_t UMBRAL_INCLINACION_PREVENTIVO = 3;
+const int16_t UMBRAL_INCLINACION_EMERGENCIA = 6;
+const uint8_t UMBRAL_HUMEDAD_PREVENTIVO = 35;
+const uint8_t UMBRAL_HUMEDAD_EMERGENCIA = 40;
+
+// -------------------- Prototipos --------------------
+void calibrarSensores();
+void leerMPU();
+void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia);
+
+// -------------------- Setup --------------------
+void setup() {
+  Serial.begin(115200);
+  lcd.begin(16,2);
+  lcd.print("Inicializando...");
+  
+  Wire.begin(); // Wokwi usa pines I2C por defecto
+  mpu.initialize();
+  if (!mpu.testConnection()) {
+    lcd.clear();
+    lcd.print("Error MPU6050");
+    while(1);
+  }
+
+  pinMode(PIN_LED_ROJO, OUTPUT);
+  pinMode(PIN_LED_VERDE, OUTPUT);
+  pinMode(PIN_BUZZER, OUTPUT);
+
+  calibrarSensores();
+
+  lcd.clear();
+  lcd.print("Sensor listo");
+  delay(1000);
+  lcd.clear();
+}
+
+// -------------------- Loop --------------------
+void loop() {
+  unsigned long now = millis();
+
+  // ---- Leer MPU a 10 Hz ----
+  if (now - lastLectura >= (1000 / LECTURAS_POR_SEG)) {
+    lastLectura = now;
+    leerMPU();
+  }
+
+  // ---- Calcular promedio ángulos 1 s ----
+  if (now - lastPromedio >= 1000) {
+    lastPromedio = now;
+    float sumaX = 0, sumaY = 0;
+    for (uint8_t i = 0; i < LECTURAS_POR_SEG; i++) {
+      sumaX += bufferX[i];
+      sumaY += bufferY[i];
+    }
+    ultimoX = round(sumaX / LECTURAS_POR_SEG);
+    ultimoY = round(sumaY / LECTURAS_POR_SEG);
+  }
+
+  // ---- Leer potenciómetro cada 1 s ----
+  if (now - lastHumedadRefresh >= INTERVALO_HUMEDAD) {
+    int lectura = analogRead(PIN_POT); 
+    humedadPct = map(lectura, 0, 4095, 0, 100); // 0-100%
+    lastHumedadRefresh = now;
+  }
+
+  // ---- Lógica alertas ----
+  bool alertaPreventiva = false;
+  bool alertaEmergencia = false;
+
+  if ((humedadPct > UMBRAL_HUMEDAD_PREVENTIVO) ||
+      (abs(ultimoX) > UMBRAL_INCLINACION_PREVENTIVO) ||
+      (abs(ultimoY) > UMBRAL_INCLINACION_PREVENTIVO) ||
+      hayMovimiento) {
+    alertaPreventiva = true;
+  }
+
+  if ((abs(ultimoX) > UMBRAL_INCLINACION_EMERGENCIA) ||
+      (abs(ultimoY) > UMBRAL_INCLINACION_EMERGENCIA) ||
+      (hayMovimiento && abs(a_total-1.0) > UMBRAL_MOVIMIENTO_EMERGENCIA)) {
+    alertaEmergencia = true;
+    alertaPreventiva = false;
+  }
+
+  // ---- LEDs y buzzer ----
+  if (alertaEmergencia) {
+    if (now - lastParpadeo >= INTERVALO_PARPADEO_EMERGENCIA) {
+      ledState = !ledState;
+      digitalWrite(PIN_LED_ROJO, ledState ? HIGH : LOW);
+      lastParpadeo = now;
+    }
+    digitalWrite(PIN_LED_VERDE, LOW);
+    tone(PIN_BUZZER, 2000);
+  } else if (alertaPreventiva) {
+    if (now - lastParpadeo >= INTERVALO_PARPADEO_PREVENTIVA) {
+      ledState = !ledState;
+      digitalWrite(PIN_LED_VERDE, ledState ? HIGH : LOW);
+      lastParpadeo = now;
+    }
+    digitalWrite(PIN_LED_ROJO, LOW);
+
+    if (now - lastPitidoPreventivo >= INTERVALO_PITIDO) {
+      tone(PIN_BUZZER, 1000);
+      delay(DURACION_PITIDO); // pequeño bloqueo tolerable
+      noTone(PIN_BUZZER);
+      lastPitidoPreventivo = now;
+    }
+  } else {
+    digitalWrite(PIN_LED_ROJO, LOW);
+    digitalWrite(PIN_LED_VERDE, HIGH);
+    noTone(PIN_BUZZER);
+    ledState = false;
+  }
+
+  // ---- LCD ----
+  actualizarLCD(alertaPreventiva, alertaEmergencia);
+}
+
+// -------------------- Funciones --------------------
+void calibrarSensores() {
+  long ax_sum=0, ay_sum=0, az_sum=0;
+  long gx_sum=0, gy_sum=0, gz_sum=0;
+
+  for (uint8_t i=5; i>0; i--) {
+    lcd.clear();
+    lcd.print("Calibrando...");
+    lcd.setCursor(0,1);
+    lcd.print("Segundos: "); lcd.print(i);
+
+    long ax_tmp=0, ay_tmp=0, az_tmp=0;
+    long gx_tmp=0, gy_tmp=0, gz_tmp=0;
+
+    for (uint16_t j=0; j<200; j++) {
+      mpu.getAcceleration(&ax_raw, &ay_raw, &az_raw);
+      mpu.getRotation(&gx_raw, &gy_raw, &gz_raw);
+
+      ax_tmp += ax_raw;
+      ay_tmp += ay_raw;
+      az_tmp += az_raw;
+      gx_tmp += gx_raw;
+      gy_tmp += gy_raw;
+      gz_tmp += gz_raw;
+
+      delay(5);
+    }
+
+    ax_sum += ax_tmp/200;
+    ay_sum += ay_tmp/200;
+    az_sum += az_tmp/200;
+    gx_sum += gx_tmp/200;
+    gy_sum += gy_tmp/200;
+    gz_sum += gz_tmp/200;
+  }
+
+  ax_offset = ax_sum/5.0; 
+  ay_offset = ay_sum/5.0;
+  az_offset = (az_sum/5.0)-16384.0;
+  gx_offset = gx_sum/5.0;
+  gy_offset = gy_sum/5.0;
+  gz_offset = gz_sum/5.0;
+
+  lcd.clear(); lcd.print("Calibracion OK");
+  delay(1000);
+}
+
+void leerMPU() {
+  mpu.getAcceleration(&ax_raw, &ay_raw, &az_raw);
+  mpu.getRotation(&gx_raw, &gy_raw, &gz_raw);
+
+  float ax = (ax_raw - ax_offset)/16384.0;
+  float ay = (ay_raw - ay_offset)/16384.0;
+  float az = (az_raw - az_offset)/16384.0;
+
+  float gx = (gx_raw - gx_offset)/131.0;
+  float gy = (gy_raw - gy_offset)/131.0;
+  float gz = (gz_raw - gz_offset)/131.0;
+
+  angleX += gx * 0.2;
+  angleY += gy * 0.2;
+  angleZ += gz * 0.2;
+
+  a_total = sqrt(ax*ax + ay*ay + az*az);
+  hayMovimiento = fabs(a_total - 1.0) > UMBRAL_MOVIMIENTO_PREVENTIVO;
+
+  bufferX[indice] = angleX;
+  bufferY[indice] = angleY;
+  indice = (indice+1)%LECTURAS_POR_SEG;
+}
+
+void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia) {
+  // Fila superior: estado de alerta
+  lcd.setCursor(0,0);
+  lcd.print("                "); // limpiar línea
+  lcd.setCursor(0,0);
+
+  if (alertaEmergencia) {
+    String mensaje = "!!! EMERGENCIA !!!   ";
+    if (millis() - lastScroll >= SCROLL_INTERVAL) {
+      scrollOffset++;
+      lastScroll = millis();
+    }
+    if (scrollOffset + LCD_WIDTH > mensaje.length()) scrollOffset = 0;
+    lcd.print(mensaje.substring(scrollOffset, scrollOffset + LCD_WIDTH));
+  } else if (alertaPreventiva) {
+    lcd.print("Riesgo: Moderado");
+    scrollOffset = 0;
+  } else {
+    lcd.print("Estado: Normal");
+    scrollOffset = 0;
+  }
+
+  // Fila inferior: mostrar ángulos y humedad al tiempo
+  lcd.setCursor(0,1);
+  lcd.print("                "); // limpiar línea
+  lcd.setCursor(0,1);
+
+  // Mostrar X, Y y humedad en la misma fila
+  lcd.print("X:");
+  lcd.print(ultimoX);
+  lcd.print((char)223); // ° símbolo
+  lcd.print(" Y:");
+  lcd.print(ultimoY);
+  lcd.print((char)223);
+  lcd.print(" H:");
+  lcd.print(humedadPct);
+  lcd.print("%");
+}
+
+```
 
 Es importante aclarar que en el montaje físico se utilizó un **ESP32 Devkit V1**, lo que introduce diferencias en la configuración de pines, ya que la disposición física no coincide exactamente entre ambas versiones. Durante la simulación se mapearon los pines de acuerdo al Devkit V4, mientras que en hardware fue necesario ajustar el código para adaptarlo a los pines disponibles en el Devkit V1. Tras una investigación más profunda, se descubrió que es posible generar el simulador con la versión física DevKitV1, pero ya es un aspecto a mejorar para el futuro.
 
