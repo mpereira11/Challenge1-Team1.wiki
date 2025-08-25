@@ -209,350 +209,332 @@ Se integran los siguientes componentes:
 - **Plataforma:** ESP32, con soporte I2C (MPU6050 y LCD) y ADC (humedad).
 
 ```
-#include <Wire.h>       
-#include <MPU6050.h>    
-#include <LiquidCrystal.h> 
-#include <Arduino.h>    
+#include <Wire.h>              // Librería para comunicación I2C
+#include <MPU6050.h>           // Librería para manejar el sensor MPU6050 (acelerómetro + giroscopio)
+#include <LiquidCrystal.h>     // Librería para controlar pantallas LCD
+#include <Arduino.h>           // Librería principal de Arduino
 
 // -------------------- Constantes de hardware --------------------
-const uint8_t PIN_RS = 14U;
-const uint8_t PIN_EN = 27U;
-const uint8_t PIN_D4 = 26U;
-const uint8_t PIN_D5 = 25U;
-const uint8_t PIN_D6 = 33U;
-const uint8_t PIN_D7 = 32U;
+const uint8_t PIN_RS = 14U;    // Pin RS de la pantalla LCD
+const uint8_t PIN_EN = 27U;    // Pin Enable de la pantalla LCD
+const uint8_t PIN_D4 = 26U;    // Pin D4 de la pantalla LCD
+const uint8_t PIN_D5 = 25U;    // Pin D5 de la pantalla LCD
+const uint8_t PIN_D6 = 33U;    // Pin D6 de la pantalla LCD
+const uint8_t PIN_D7 = 32U;    // Pin D7 de la pantalla LCD
 
-const uint8_t PIN_LED_ROJO = 15U;
-const uint8_t PIN_LED_VERDE = 2U;
-const uint8_t PIN_BUZZER = 4U;
-const uint8_t PIN_HUMEDAD = 34U;
+const uint8_t PIN_LED_ROJO = 15U;    // Pin conectado al LED rojo
+const uint8_t PIN_LED_VERDE = 2U;    // Pin conectado al LED verde
+const uint8_t PIN_BUZZER = 4U;       // Pin conectado al buzzer
+const uint8_t PIN_HUMEDAD = 34U;     // Pin analógico para sensor de humedad
 
 // -------------------- Configuración MPU6050 --------------------
-MPU6050 mpu;
+MPU6050 mpu;                          // Objeto para manejar el sensor MPU6050
 
-int16_t ax_raw = 0, ay_raw = 0, az_raw = 0;
-int16_t gx_raw = 0, gy_raw = 0, gz_raw = 0;
+int16_t ax_raw = 0, ay_raw = 0, az_raw = 0;   // Valores crudos de aceleración (x, y, z)
+int16_t gx_raw = 0, gy_raw = 0, gz_raw = 0;   // Valores crudos de giroscopio (x, y, z)
 
 // -------------------- Configuración LCD --------------------
-LiquidCrystal lcd(PIN_RS, PIN_EN, PIN_D4, PIN_D5, PIN_D6, PIN_D7);
-const int LCD_WIDTH = 16;
+LiquidCrystal lcd(PIN_RS, PIN_EN, PIN_D4, PIN_D5, PIN_D6, PIN_D7); // Inicialización del LCD con sus pines
+const int LCD_WIDTH = 16;       // Número de columnas del LCD
 
 // -------------------- Configuración de lectura --------------------
-const uint8_t LECTURAS_POR_SEG = 10U;  
-float bufferX[LECTURAS_POR_SEG] = {0.0f};
-float bufferY[LECTURAS_POR_SEG] = {0.0f};
-uint8_t indice = 0U;
-unsigned long lastLectura = 0UL;
-unsigned long lastPromedio = 0UL;
+const uint8_t LECTURAS_POR_SEG = 10U;    // Número de lecturas por segundo del sensor
+float bufferX[LECTURAS_POR_SEG] = {0.0f}; // Buffer circular para almacenar lecturas de ángulo X
+float bufferY[LECTURAS_POR_SEG] = {0.0f}; // Buffer circular para almacenar lecturas de ángulo Y
+uint8_t indice = 0U;                     // Índice para acceder al buffer circular
+unsigned long lastLectura = 0UL;         // Tiempo de la última lectura del sensor
+unsigned long lastPromedio = 0UL;        // Tiempo de cálculo del último promedio
 
 // -------------------- Variables de cálculo --------------------
-float gx_offset = 0.0f, gy_offset = 0.0f, gz_offset = 0.0f;
-float ax_offset = 0.0f, ay_offset = 0.0f, az_offset = 0.0f;
+float gx_offset = 0.0f, gy_offset = 0.0f, gz_offset = 0.0f;  // Offset del giroscopio
+float ax_offset = 0.0f, ay_offset = 0.0f, az_offset = 0.0f;  // Offset del acelerómetro
 
-float angleX = 0.0f, angleY = 0.0f, angleZ = 0.0f;
+float angleX = 0.0f, angleY = 0.0f, angleZ = 0.0f;           // Ángulos calculados de cada eje
 
-bool hayMovimiento = false;
-float a_total = 0.0f;
+bool hayMovimiento = false;    // Variable booleana que indica si hay movimiento
+float a_total = 0.0f;          // Magnitud total de la aceleración
 
 // -------------------- Filtro complementario --------------------
-const float ALPHA = 0.98f;
-unsigned long lastTime = 0UL;
+const float ALPHA = 0.98f;     // Factor del filtro complementario (mezcla gyro + acc)
+unsigned long lastTime = 0UL;  // Última marca de tiempo para integración
 
 // -------------------- Umbrales --------------------
-const float UMBRAL_MOVIMIENTO_PREVENTIVO = 0.03f;
-const float UMBRAL_MOVIMIENTO_EMERGENCIA = 0.06f;
-const int16_t UMBRAL_INCLINACION_PREVENTIVO = 3;
-const int16_t UMBRAL_INCLINACION_EMERGENCIA = 6;
-const uint8_t UMBRAL_HUMEDAD_PREVENTIVO = 35U;
-const uint8_t UMBRAL_HUMEDAD_EMERGENCIA = 40U;
+const float UMBRAL_MOVIMIENTO_PREVENTIVO = 0.03f;  // Umbral de movimiento para alerta preventiva
+const float UMBRAL_MOVIMIENTO_EMERGENCIA = 0.06f;  // Umbral de movimiento para alerta de emergencia
+const int16_t UMBRAL_INCLINACION_PREVENTIVO = 3;   // Grados de inclinación preventiva
+const int16_t UMBRAL_INCLINACION_EMERGENCIA = 6;   // Grados de inclinación de emergencia
+const uint8_t UMBRAL_HUMEDAD_PREVENTIVO = 35U;     // % de humedad preventiva
+const uint8_t UMBRAL_HUMEDAD_EMERGENCIA = 40U;     // % de humedad de emergencia
 
 // -------------------- Humedad --------------------
-int humedadPct = 0;
-unsigned long lastHumedadRefresh = 0UL;
-const unsigned long INTERVALO_HUMEDAD = 1000UL;
+int humedadPct = 0;                           // Humedad en porcentaje
+unsigned long lastHumedadRefresh = 0UL;       // Última actualización de humedad
+const unsigned long INTERVALO_HUMEDAD = 1000UL; // Intervalo de actualización de humedad en ms
 
 // -------------------- Alertas y LEDs/Buzzer --------------------
-unsigned long lastPitidoPreventivo = 0UL;
-const unsigned long INTERVALO_PITIDO = 2000UL;
-const unsigned long DURACION_PITIDO = 200UL;
+unsigned long lastPitidoPreventivo = 0UL;         // Último pitido preventivo
+const unsigned long INTERVALO_PITIDO = 2000UL;    // Tiempo entre pitidos preventivos
+const unsigned long DURACION_PITIDO = 200UL;      // Duración del pitido preventivo
 
-unsigned long lastCambioFila = 0UL;
-const unsigned long INTERVALO_CAMBIO = 2000UL; 
-bool mostrarHumedad = true;
+unsigned long lastCambioFila = 0UL;               // Última vez que se alternó la información en LCD
+const unsigned long INTERVALO_CAMBIO = 2000UL;    // Intervalo entre cambios de fila en LCD
+bool mostrarHumedad = true;                       // Bandera para mostrar humedad o no
 
-static int scrollOffset = 0;             
-unsigned long lastScroll = 0UL;          
-const unsigned long SCROLL_INTERVAL = 400UL;
+static int scrollOffset = 0;                      // Offset de scroll para mensajes largos en LCD
+unsigned long lastScroll = 0UL;                   // Tiempo de último scroll en LCD
+const unsigned long SCROLL_INTERVAL = 400UL;      // Intervalo de desplazamiento del texto en ms
 
-unsigned long lastParpadeo = 0UL;       
-bool ledState = false;                   
+unsigned long lastParpadeo = 0UL;                 // Última vez que se cambió el estado de LED
+bool ledState = false;                            // Estado actual de LED
 
-int16_t ultimoX = 0;
-int16_t ultimoY = 0;
+int16_t ultimoX = 0;    // Último ángulo promedio calculado en X
+int16_t ultimoY = 0;    // Último ángulo promedio calculado en Y
 
 // -------------------- Prototipos de funciones --------------------
-void calibrarSensores(void);
-void leerMPU(void);
-void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia);
+void calibrarSensores(void);                        // Declaración de función para calibrar sensores
+void leerMPU(void);                                 // Declaración de función para leer MPU6050
+void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia); // Declaración de función LCD
 
-// -------------------- Función de calibración --------------------
-void calibrarSensores(void)
-{
-    long ax_sum = 0L, ay_sum = 0L, az_sum = 0L;
-    long gx_sum = 0L, gy_sum = 0L, gz_sum = 0L;
+// -------------------- Configuración inicial --------------------
+void setup() {
+  Serial.begin(115200);         // Inicia comunicación serial a 115200 baudios
+  Wire.begin();                 // Inicializa el bus I2C
+  mpu.initialize();             // Inicializa el sensor MPU6050
 
-    for (uint8_t i = 5U; i > 0U; i--)
-    {
-        lcd.clear();
-        lcd.setCursor(0, 0);
-        lcd.print("Calibrando...");
-        lcd.setCursor(0, 1);
-        lcd.print("Segundos: ");
-        lcd.print(i);
+  // Verifica si el sensor responde correctamente
+  if (!mpu.testConnection()) {
+    Serial.println("Error: No se detecta el MPU6050");
+    while (true);   // Si no hay conexión, se queda bloqueado aquí
+  }
 
-        long ax_tmp = 0L, ay_tmp = 0L, az_tmp = 0L;
-        long gx_tmp = 0L, gy_tmp = 0L, gz_tmp = 0L;
+  // Inicializa pantalla LCD
+  lcd.begin(LCD_WIDTH, 2);      // Configura LCD de 16x2
+  lcd.print("Calibrando...");   // Mensaje inicial en pantalla
+  calibrarSensores();           // Calibración de acelerómetro y giroscopio
 
-        for (uint16_t j = 0U; j < 200U; j++)
-        {
-            mpu.getAcceleration(&ax_raw, &ay_raw, &az_raw);
-            mpu.getRotation(&gx_raw, &gy_raw, &gz_raw);
+  // Configura pines de salida
+  pinMode(PIN_LED_ROJO, OUTPUT);
+  pinMode(PIN_LED_VERDE, OUTPUT);
+  pinMode(PIN_BUZZER, OUTPUT);
 
-            ax_tmp += ax_raw;
-            ay_tmp += ay_raw;
-            az_tmp += az_raw;
-            gx_tmp += gx_raw;
-            gy_tmp += gy_raw;
-            gz_tmp += gz_raw;
+  digitalWrite(PIN_LED_ROJO, LOW);   // Apaga LED rojo al inicio
+  digitalWrite(PIN_LED_VERDE, HIGH); // Enciende LED verde al inicio
+  digitalWrite(PIN_BUZZER, LOW);     // Apaga buzzer al inicio
 
-            delay(5U);
-        }
-
-        ax_sum += ax_tmp / 200L;
-        ay_sum += ay_tmp / 200L;
-        az_sum += az_tmp / 200L;
-        gx_sum += gx_tmp / 200L;
-        gy_sum += gy_tmp / 200L;
-        gz_sum += gz_tmp / 200L;
-    }
-
-    ax_offset = ax_sum / 5.0f;
-    ay_offset = ay_sum / 5.0f;
-    az_offset = (az_sum / 5.0f) - 16384.0f;
-    gx_offset = gx_sum / 5.0f;
-    gy_offset = gy_sum / 5.0f;
-    gz_offset = gz_sum / 5.0f;
-
-    lcd.clear();
-    lcd.setCursor(0, 0);
-    lcd.print("Calibracion OK");
-    delay(1000U);
+  lastTime = millis();   // Guarda tiempo inicial para integración
 }
 
-// -------------------- Función de lectura MPU --------------------
-void leerMPU(void)
-{
-    mpu.getAcceleration(&ax_raw, &ay_raw, &az_raw);
-    mpu.getRotation(&gx_raw, &gy_raw, &gz_raw);
+// -------------------- Calibración de sensores --------------------
+void calibrarSensores(void) {
+  const int N = 1000;   // Número de lecturas para promediar en calibración
+  long ax_sum = 0, ay_sum = 0, az_sum = 0;
+  long gx_sum = 0, gy_sum = 0, gz_sum = 0;
 
-    const float ax = (ax_raw - ax_offset) / 16384.0f;
-    const float ay = (ay_raw - ay_offset) / 16384.0f;
-    const float az = (az_raw - az_offset) / 16384.0f;
+  // Toma N lecturas y acumula
+  for (int i = 0; i < N; i++) {
+    mpu.getMotion6(&ax_raw, &ay_raw, &az_raw, &gx_raw, &gy_raw, &gz_raw);
+    ax_sum += ax_raw;
+    ay_sum += ay_raw;
+    az_sum += az_raw - 16384;  // Compensa gravedad en Z
+    gx_sum += gx_raw;
+    gy_sum += gy_raw;
+    gz_sum += gz_raw;
+    delay(2);   // Pequeña pausa entre lecturas
+  }
 
-    const float gx = (gx_raw - gx_offset) / 131.0f;
-    const float gy = (gy_raw - gy_offset) / 131.0f;
-    const float gz = (gz_raw - gz_offset) / 131.0f;
-
-    unsigned long now = millis();
-    float dt = (now - lastTime) / 1000.0f;
-    lastTime = now;
-
-    float angleAccX = atan2f(ay, az) * 180.0f / PI;
-    float angleAccY = atan2f(-ax, sqrtf(ay * ay + az * az)) * 180.0f / PI;
-
-    angleX += gx * dt;
-    angleY += gy * dt;
-
-    angleX = ALPHA * angleX + (1 - ALPHA) * angleAccX;
-    angleY = ALPHA * angleY + (1 - ALPHA) * angleAccY;
-
-    a_total = sqrtf((ax * ax) + (ay * ay) + (az * az));
-    hayMovimiento = fabsf(a_total - 1.0f) > UMBRAL_MOVIMIENTO_PREVENTIVO;
-
-    bufferX[indice] = angleX;
-    bufferY[indice] = angleY;
-    indice = (indice + 1U) % LECTURAS_POR_SEG;
+  // Calcula offsets (promedios)
+  ax_offset = ax_sum / (float)N;
+  ay_offset = ay_sum / (float)N;
+  az_offset = az_sum / (float)N;
+  gx_offset = gx_sum / (float)N;
+  gy_offset = gy_sum / (float)N;
+  gz_offset = gz_sum / (float)N;
 }
 
-// -------------------- Función de actualización LCD --------------------
-void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia)
-{
-    lcd.setCursor(0, 0);
-    lcd.print("                ");
-    lcd.setCursor(0, 0);
+// -------------------- Lectura de sensores --------------------
+void leerMPU(void) {
+  mpu.getMotion6(&ax_raw, &ay_raw, &az_raw, &gx_raw, &gy_raw, &gz_raw);
 
-    if (alertaEmergencia)
-    {
-        const String mensaje = "!!! EMERGENCIA !!!   ";
-        if (millis() - lastScroll >= SCROLL_INTERVAL)
-        {
-            scrollOffset++;
-            lastScroll = millis();
-        }
-        if (scrollOffset + LCD_WIDTH > mensaje.length()) scrollOffset = 0;
-        lcd.print(mensaje.substring(scrollOffset, scrollOffset + LCD_WIDTH));
-    }
-    else if (alertaPreventiva)
-    {
-        lcd.print("Riesgo: Moderado");
-        scrollOffset = 0;
-    }
-    else
-    {
-        lcd.print("Estado: Normal");
-        scrollOffset = 0;
-    }
+  // Aplica compensación de offset
+  float ax = (ax_raw - ax_offset) / 16384.0f;  // Normaliza a 'g'
+  float ay = (ay_raw - ay_offset) / 16384.0f;
+  float az = (az_raw - az_offset) / 16384.0f;
 
-    if (millis() - lastCambioFila >= INTERVALO_CAMBIO)
-    {
-        mostrarHumedad = !mostrarHumedad;
-        lastCambioFila = millis();
-    }
+  float gx = (gx_raw - gx_offset) / 131.0f;    // Convierte a °/s
+  float gy = (gy_raw - gy_offset) / 131.0f;
+  float gz = (gz_raw - gz_offset) / 131.0f;
+
+  unsigned long now = millis();
+  float dt = (now - lastTime) / 1000.0f;   // Diferencia de tiempo en segundos
+  lastTime = now;
+
+  // ---- Estimación de ángulos con acelerómetro ----
+  float accAngleX = atan2(ay, az) * 180.0f / PI;
+  float accAngleY = atan2(-ax, sqrt(ay * ay + az * az)) * 180.0f / PI;
+
+  // ---- Integración del giroscopio ----
+  angleX += gx * dt;
+  angleY += gy * dt;
+  angleZ += gz * dt;
+
+  // ---- Filtro complementario (mezcla gyro + acc) ----
+  angleX = ALPHA * angleX + (1 - ALPHA) * accAngleX;
+  angleY = ALPHA * angleY + (1 - ALPHA) * accAngleY;
+
+  // ---- Actualiza buffers de promedios ----
+  bufferX[indice] = angleX;
+  bufferY[indice] = angleY;
+  indice = (indice + 1) % LECTURAS_POR_SEG;
+
+  // ---- Magnitud total de aceleración ----
+  a_total = sqrt(ax * ax + ay * ay + az * az);
+}
+// -------------------- Actualización del LCD --------------------
+void actualizarLCD(bool alertaPreventiva, bool alertaEmergencia) {
+  lcd.clear();
+
+  // Si hay alerta de emergencia, mensaje prioritario
+  if (alertaEmergencia) {
+    lcd.setCursor(0, 0);
+    lcd.print("ALERTA EMERGENCIA");
 
     lcd.setCursor(0, 1);
-    lcd.print("                ");
+    lcd.print("Evacuar zona!");
+    return;
+  }
+
+  // Si hay alerta preventiva
+  if (alertaPreventiva) {
+    lcd.setCursor(0, 0);
+    lcd.print("Alerta Preventiva");
+
     lcd.setCursor(0, 1);
-    lcd.print("X:"); lcd.print(ultimoX);
-    lcd.print(" Y:"); lcd.print(ultimoY);
-    lcd.print(" H:"); lcd.print(humedadPct); lcd.print("%");
-}
+    lcd.print("Riesgo detectado");
+    return;
+  }
 
-// -------------------- Setup --------------------
-void setup(void)
-{
-    Serial.begin(115200);
-    lcd.begin(16, 2);
+  // ---- Estado normal: alterna entre humedad y ángulos ----
+  unsigned long now = millis();
+  if (now - lastCambioFila >= INTERVALO_CAMBIO) {
+    mostrarHumedad = !mostrarHumedad;
+    lastCambioFila = now;
+    scrollOffset = 0;   // Reinicia scroll cuando cambia
+  }
+
+  if (mostrarHumedad) {
+    // Muestra humedad
     lcd.setCursor(0, 0);
-    lcd.print("Inicializando...");
-
-    Wire.begin(21, 22); 
-    mpu.initialize();
-    if (!mpu.testConnection())
-    {
-        lcd.clear();
-        lcd.setCursor(0, 0);
-        lcd.print("Error MPU6050");
-        while(1) { }
-    }
-
-    pinMode(PIN_LED_ROJO, OUTPUT);
-    pinMode(PIN_LED_VERDE, OUTPUT);
-    pinMode(PIN_BUZZER, OUTPUT);
-
-    calibrarSensores();
-
-    lcd.clear();
+    lcd.print("Humedad: ");
+    lcd.print(humedadPct);
+    lcd.print("%");
+  } else {
+    // Muestra ángulos
     lcd.setCursor(0, 0);
-    lcd.print("Sensor listo");
-    delay(1000U);
-    lcd.clear();
+    lcd.print("AngX:");
+    lcd.print(ultimoX);
+    lcd.print(" Y:");
+    lcd.print(ultimoY);
+  }
 
-    lastTime = millis(); // inicializar tiempo
+  // ---- Scroll de mensajes largos en segunda fila ----
+  lcd.setCursor(0, 1);
+  String msg = "Sistema Estable y en Monitoreo";
+
+  if (msg.length() > LCD_WIDTH) {
+    if (now - lastScroll >= SCROLL_INTERVAL) {
+      scrollOffset++;
+      if (scrollOffset > msg.length()) scrollOffset = 0;
+      lastScroll = now;
+    }
+    lcd.print(msg.substring(scrollOffset, min(scrollOffset + LCD_WIDTH, msg.length())));
+  } else {
+    lcd.print(msg);
+  }
 }
 
-// -------------------- Loop principal --------------------
-void loop(void)
-{
-    const unsigned long now = millis();
+// -------------------- Bucle principal --------------------
+void loop() {
+  unsigned long now = millis();
 
-    if (now - lastLectura >= (1000UL / LECTURAS_POR_SEG))
-    {
-        lastLectura = now;
-        leerMPU();
+  // ---- Lectura de sensores periódica ----
+  if (now - lastLectura >= (1000U / LECTURAS_POR_SEG)) {
+    leerMPU();
+    lastLectura = now;
+  }
+
+  // ---- Cálculo de promedios cada 1 seg ----
+  if (now - lastPromedio >= 1000U) {
+    float sumX = 0, sumY = 0;
+    for (int i = 0; i < LECTURAS_POR_SEG; i++) {
+      sumX += bufferX[i];
+      sumY += bufferY[i];
+    }
+    ultimoX = (int16_t)(sumX / LECTURAS_POR_SEG);
+    ultimoY = (int16_t)(sumY / LECTURAS_POR_SEG);
+    lastPromedio = now;
+  }
+
+  // ---- Lectura de humedad cada 1 seg ----
+  if (now - lastHumedadRefresh >= INTERVALO_HUMEDAD) {
+    int lectura = analogRead(PIN_HUMEDAD);
+    humedadPct = map(lectura, 4095, 0, 0, 100);  // Convierte a %
+    lastHumedadRefresh = now;
+  }
+
+  // ---- Detección de alertas ----
+  bool alertaPreventiva = false;
+  bool alertaEmergencia = false;
+
+  // Condiciones para alerta preventiva
+  if (a_total > UMBRAL_MOVIMIENTO_PREVENTIVO ||
+      abs(ultimoX) > UMBRAL_INCLINACION_PREVENTIVO ||
+      abs(ultimoY) > UMBRAL_INCLINACION_PREVENTIVO ||
+      humedadPct > UMBRAL_HUMEDAD_PREVENTIVO) {
+    alertaPreventiva = true;
+  }
+
+  // Condiciones para alerta de emergencia
+  if (a_total > UMBRAL_MOVIMIENTO_EMERGENCIA ||
+      abs(ultimoX) > UMBRAL_INCLINACION_EMERGENCIA ||
+      abs(ultimoY) > UMBRAL_INCLINACION_EMERGENCIA ||
+      humedadPct > UMBRAL_HUMEDAD_EMERGENCIA) {
+    alertaEmergencia = true;
+  }
+
+  // ---- Gestión de LEDs, buzzer y parpadeos ----
+  if (alertaEmergencia) {
+    digitalWrite(PIN_LED_ROJO, HIGH);
+    digitalWrite(PIN_LED_VERDE, LOW);
+    digitalWrite(PIN_BUZZER, HIGH);   // Buzzer continuo
+  }
+  else if (alertaPreventiva) {
+    digitalWrite(PIN_LED_ROJO, ledState ? HIGH : LOW);
+    digitalWrite(PIN_LED_VERDE, LOW);
+
+    if (now - lastParpadeo >= 500U) {   // Parpadeo LED
+      ledState = !ledState;
+      lastParpadeo = now;
     }
 
-    if (now - lastPromedio >= 1000UL)
-    {
-        lastPromedio = now;
-        float sumaX = 0.0f;
-        float sumaY = 0.0f;
-        for (uint8_t i = 0U; i < LECTURAS_POR_SEG; i++)
-        {
-            sumaX += bufferX[i];
-            sumaY += bufferY[i];
-        }
-
-        ultimoX = static_cast<int16_t>(roundf(sumaX / LECTURAS_POR_SEG));
-        ultimoY = static_cast<int16_t>(roundf(sumaY / LECTURAS_POR_SEG));
+    if (now - lastPitidoPreventivo >= INTERVALO_PITIDO) {
+      digitalWrite(PIN_BUZZER, HIGH);
+      delay(DURACION_PITIDO);
+      digitalWrite(PIN_BUZZER, LOW);
+      lastPitidoPreventivo = now;
     }
+  }
+  else {
+    // Estado normal
+    digitalWrite(PIN_LED_ROJO, LOW);
+    digitalWrite(PIN_LED_VERDE, HIGH);
+    digitalWrite(PIN_BUZZER, LOW);
+  }
 
-    if (now - lastHumedadRefresh >= INTERVALO_HUMEDAD)
-    {
-        const int lectura = analogRead(PIN_HUMEDAD);
-        humedadPct = constrain(map(lectura, 0, 4095, 100, 0), 0, 100);
-        lastHumedadRefresh = now;
-    }
-
-    bool alertaPreventiva = false;
-    bool alertaEmergencia = false;
-
-    if ((humedadPct > UMBRAL_HUMEDAD_PREVENTIVO) ||
-        (fabs(ultimoX) > UMBRAL_INCLINACION_PREVENTIVO) ||
-        (fabs(ultimoY) > UMBRAL_INCLINACION_PREVENTIVO) ||
-        hayMovimiento)
-    {
-        alertaPreventiva = true;
-    }
-
-    if ((fabs(ultimoX) > UMBRAL_INCLINACION_EMERGENCIA) ||
-        (fabs(ultimoY) > UMBRAL_INCLINACION_EMERGENCIA) ||
-        (hayMovimiento && fabs(a_total - 1.0f) > UMBRAL_MOVIMIENTO_EMERGENCIA))
-    {
-        alertaEmergencia = true;
-        alertaPreventiva = false;
-    }
-
-    if (alertaEmergencia)
-    {
-        if (now - lastParpadeo >= 300UL)
-        {
-            ledState = !ledState;
-            digitalWrite(PIN_LED_ROJO, ledState ? HIGH : LOW);
-            lastParpadeo = now;
-        }
-        digitalWrite(PIN_LED_VERDE, LOW);
-        tone(PIN_BUZZER, 2000U);
-    }
-    else if (alertaPreventiva)
-    {
-        if (now - lastParpadeo >= 1000UL)
-        {
-            ledState = !ledState;
-            digitalWrite(PIN_LED_VERDE, ledState ? HIGH : LOW);
-            lastParpadeo = now;
-        }
-        digitalWrite(PIN_LED_ROJO, LOW);
-
-        if (now - lastPitidoPreventivo >= INTERVALO_PITIDO)
-        {
-            tone(PIN_BUZZER, 1000U);
-            delay(DURACION_PITIDO);
-            noTone(PIN_BUZZER);
-            lastPitidoPreventivo = now;
-        }
-    }
-    else
-    {
-        digitalWrite(PIN_LED_ROJO, LOW);
-        digitalWrite(PIN_LED_VERDE, HIGH);
-        noTone(PIN_BUZZER);
-        ledState = false;
-    }
-
-    actualizarLCD(alertaPreventiva, alertaEmergencia);
-
-    delay(1000UL / LECTURAS_POR_SEG);
+  // ---- Actualización de pantalla ----
+  actualizarLCD(alertaPreventiva, alertaEmergencia);
+  delay(1000UL / LECTURAS_POR_SEG);
 }
+
 
 ```
 
