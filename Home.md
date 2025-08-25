@@ -47,13 +47,13 @@ La validación cuantitativa es fundamental para demostrar desempeño.
 
 ## Documentación Técnica
 - [Diagramas UML](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#desarrollo-te%C3%B3rico-modular)  
-- [Referencias normativas y estándares aplicados](Documentacion#normas)  
-- [Esquema de montaje y alimentación](Documentacion#montaje)  
+- [Referencias normativas y estándares aplicados](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#est%C3%A1ndares-de-dise%C3%B1o)  
+- [Esquema de montaje y alimentación](https://github.com/mpereira11/Challenge1-Team1/wiki/Soluci%C3%B3n-Propuesta#esquema-de-montaje-f%C3%ADsico)  
 
 ---
 
 ## Autoaprendizaje y Reflexión
-- [Nuevos conceptos aprendidos](Aprendizaje#conceptos)  
+- [Nuevos conceptos aprendidos](https://github.com/mpereira11/Challenge1-Team1/wiki/Conclusiones#aprendizajes-y-reflexiones)  
 - [Dificultades y cómo las resolvimos](https://github.com/mpereira11/Challenge1-Team1/wiki/Resultados-y-An%C3%A1lisis#configuraci%C3%B3n-experimental)  
 - [Lecciones aprendidas y mejoras futuras](https://github.com/mpereira11/Challenge1-Team1/wiki/Resultados-y-An%C3%A1lisis#resultados-y-an%C3%A1lisis)
 
