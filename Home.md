@@ -89,5 +89,8 @@ Incluye artículos, datasheets, normas y documentación utilizada en el proyecto
 - ISO/IEC/IEEE 24765:2017 – Systems and software engineering — Vocabulary.
 - IEEE 829 – Standard for Software Test Documentation.
 - Galeano, G. Programación de sistemas embebidos en C.
-
+- Uchimura, T., Towhata, I., Wang, L., Nishie, S., Yamaguchi, H., Seko, I., & Qiao, J. (2015). Precaution and early warning of surface failure of slopes using tilt sensors. Soils and Foundations, 55, 1086-1099. https://doi.org/10.1016/J.SANDF.2015.09.010.
+- Sheikh, M., Nakata, Y., & Shitano, M. (2021). Rainfall-induced unstable slope monitoring and early warning through tilt sensors. Soils and Foundations. https://doi.org/10.1016/j.sandf.2021.05.010.
+- Giri, P., Ng, K., & Phillips, W. (2018). Laboratory simulation to understand translational soil slides and establish movement criteria using wireless IMU sensors. Landslides, 15, 2437-2447. https://doi.org/10.1007/s10346-018-1055-4.
+- Sandhya, K., Lalitha, R., VaraLakshmi, J., Mittakandala, K., & Student, H. (2025). IoT-Enabled Real-Time Landslide Monitoring using Waterbody Sensors. 2025 5th International Conference on Trends in Material Science and Inventive Materials (ICTMIM), 1150-1153. https://doi.org/10.1109/ICTMIM65579.2025.10988011.
 ---
