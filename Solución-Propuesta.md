@@ -123,7 +123,10 @@ El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ing
   - **Distribución eficiente del espacio:** disposición ordenada de módulos (sensores, actuadores, MCU) para facilitar montaje y mantenimiento.  
   - **Documentación y manual de operación:** guías claras para montaje, operación y mantenimiento.  
 
-  Estas buenas prácticas están respaldadas por Bohórquez et al. (2012), quienes destacan la importancia del montaje físico en prototipos autónomos utilizados en laboratorios de física.  
+  Estas buenas prácticas están respaldadas por Bohórquez et al. (2012), quienes destacan la importancia del montaje físico en prototipos autónomos utilizados en laboratorios de física.
+
+<img width="800" height="500" alt="image" style="align:center" src="https://github.com/user-attachments/assets/d9bf1870-929d-4ed3-9ed6-b2ad4bd7d99f" />
+
 
   > Referencia:  
   > Bohórquez, L., Martínez, S., & Gallego, H. A. (2012). *Diseño y construcción de un prototipo autónomo para la práctica experimental de laboratorios de física*. Scientia et Technica, 17(52), 155–164. Universidad Tecnológica de Pereira. [Disponible en Redalyc](https://www.redalyc.org/pdf/849/84925149022.pdf)
