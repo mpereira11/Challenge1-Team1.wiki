@@ -1,4 +1,4 @@
-## **Restricciones de diseño**
+# **Restricciones de diseño**
 
 **Técnicas:**
 - Microcontrolador permitido: ESP32, Intel Galileo, Arduino UNO (se descarta Raspberry Pi por restricción del reto).
@@ -26,7 +26,7 @@
 
 ---
 
-## Arquitectura propuesta
+# Arquitectura propuesta
 
 **Diagrama de bloques de hardware y software:**
 
@@ -40,7 +40,7 @@
 
 ---
 
-## Desarrollo teórico modular
+# Desarrollo teórico modular
 
 El sistema se divide en 4 módulos principales:
 
@@ -62,7 +62,7 @@ El sistema se divide en 4 módulos principales:
 
 ---
 
-## Criterios de diseño
+# Criterios de diseño
 
 - **Robustez:** minimizar falsas alarmas mediante lógica de fusión.
 - **Visibilidad:** alertas visuales y sonoras claramente perceptibles.
@@ -72,33 +72,33 @@ El sistema se divide en 4 módulos principales:
 
 ---
 
-## Diagramas UML
+# Diagramas UML
 
-### Diagrama de Caso de Uso
+## Diagrama de Caso de Uso
 
 <img width="521" height="338" alt="image_2025-08-11_152735311" src="https://github.com/user-attachments/assets/b866e8d0-8dd9-4793-a1d1-b2ebbb1068b1" />
 
-### Diagrama de Actividades
+## Diagrama de Actividades
 
 <img width="391" height="587" alt="Diagrama de Actividades Challenge IoT" src="https://github.com/user-attachments/assets/d24c5717-ef45-4067-86cf-5ed3a34e5138" />
 
-### Diagrama de Secuencia
+## Diagrama de Secuencia
 
 <img width="889" height="443" alt="image" src="https://github.com/user-attachments/assets/b200ea68-0988-4ac1-9c9c-092f1d5adb66" />
 
-### Diagrama de Componentes
+## Diagrama de Componentes
 
 <img width="966" height="355" alt="image" src="https://github.com/user-attachments/assets/05fb33ce-1d8f-444c-ba39-f05dc64efe0f" />
 
 ---
 
-## Estándares de diseño
+# Estándares de diseño
 
 El diseño del prototipo se desarrolló siguiendo estándares reconocidos en ingeniería de hardware y software, con el fin de garantizar **seguridad, mantenibilidad, eficiencia y confiabilidad** en su implementación.
 
 ---
 
-### Estándares de diseño – Hardware
+## Estándares de diseño – Hardware
 
 - **Normas de cableado:**  
   Uso de colores estándar para las conexiones:  
