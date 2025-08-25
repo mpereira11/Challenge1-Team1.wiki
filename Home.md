@@ -60,7 +60,10 @@ La validación cuantitativa es fundamental para demostrar desempeño.
 ---
 
 ## Equipo
-- Integrantes: Martin Pereira Alcande, Nicolás Muñoz Sendoya, Nicolás Cáceres Parra. 
+- Integrantes:
+* Martin Pereira Alcande
+* Nicolás Muñoz Sendoya
+* Nicolás Cáceres Parra.
 
 ### Actas de reuniónes
 
