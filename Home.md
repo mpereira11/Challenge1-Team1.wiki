@@ -61,7 +61,13 @@ La validación cuantitativa es fundamental para demostrar desempeño.
 
 ## Equipo
 - Integrantes: Martin Pereira Alcande, Nicolás Muñoz Sendoya, Nicolás Cáceres Parra. 
-### Actas de reunión.
+
+### Actas de reuniónes
+
+* [Acta_de_Reunion_3.pdf](https://github.com/user-attachments/files/21961411/Acta_de_Reunion_3.pdf)
+* [Acta_de_Reunion_2.pdf](https://github.com/user-attachments/files/21961414/Acta_de_Reunion_2.pdf)
+* [Acta_de_Reunion_1.pdf](https://github.com/user-attachments/files/21961415/Acta_de_Reunion_1.pdf)
+
 
 ---
 
