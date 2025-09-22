@@ -31,9 +31,3 @@ Más adelante, se presentan los estándares de diseño a nivel de hardware y sof
 La siguiente sección aborda la metodología de prueba aplicada, el protocolo de pruebas, la configuración experimental y la validación en simulador, los resultados obtenidos y su análisis. Además, se incluyen las conclusiones derivadas del proceso y un resumen general de los hallazgos.
 
 Finalmente, se añaden los anexos y las referencias bibliográficas, con el propósito de complementar la información presentada y sustentar el desarrollo del proyecto.
-
-## Referencias
-
-- Torres, B. A. (2012). Deslizamientos en taludes inducidos por altas precipitaciones en vías intermunicipales en Colombia. Recuperado de, 198441822.
-- Gosteva, T. P., & Moreno, M. A. G. (2021). Análisis de variables físicas relacionadas con taludes de tierra. DESARROLLO E INNOVACIÓN EN INGENIERÍA, 109.
-- Serna, E. (2021). Desarrollo e innovación en ingeniería. ANTIOQUIA: INSTITUTO ANTIOQUEÑO DE INVESTIGACION.
